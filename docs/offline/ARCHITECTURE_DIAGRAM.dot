@@ -1,0 +1,26 @@
+digraph OfflineArchitecture {
+  graph [rankdir=LR, bgcolor="white", nodesep=.5, ranksep=.8, pad=.3, fontname="Helvetica", labelloc=t, label="QUERY, KABAYAN!  |  STANDALONE OFFLINE ARCHITECTURE", fontsize=21];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, penwidth=1.4, margin=.18];
+  edge [fontname="Helvetica", fontsize=10, color="#586174", penwidth=1.5, arrowsize=.8];
+  student [label="Player\nAndroid / Windows",fillcolor="#E1E8F8",color="#4B6FA5"];
+  subgraph cluster_flutter {
+    label="Native Flutter application"; color="#6C58A4"; fontcolor="#6C58A4"; style="rounded";
+    screens [label="Game screens\nHome / Choose avatar\nStory / Mission / Complete",fillcolor="#ECE4F7",color="#6C58A4"];
+    game [label="Dart ApiService\nMission rules, grading\nHints, score, progress",fillcolor="#ECE4F7",color="#6C58A4"];
+    worker [label="SQL query isolate\nSELECT-only gate\nTimeout + bounded rows",fillcolor="#ECE4F7",color="#6C58A4"];
+    assets [label="Bundled assets\nPixel art, dialogue, MP3",fillcolor="#F9F1DE",color="#BA8B36"];
+  }
+  subgraph cluster_sqlite {
+    label="Embedded SQLite on the same device"; color="#227D76"; fontcolor="#227D76"; style="rounded";
+    practice [label="practice.sqlite\n7 fictional tables\nREAD-ONLY",fillcolor="#D9F4EE",color="#227D76"];
+    content [label="content.sqlite\n5 chapters | 20 lessons\n20 missions and answers\nREAD-ONLY",fillcolor="#D9F4EE",color="#227D76"];
+    progress [label="progress.sqlite\nPlayer, attempts, scores\nWRITABLE LOCAL SAVE",fillcolor="#D9F4EE",color="#227D76"];
+  }
+  student -> screens [label="touch / keyboard"];
+  assets -> screens [label="display / audio"];
+  screens -> game [label="local method call"];
+  game -> content [label="load lessons, expected results"];
+  game -> progress [label="transactional updates"];
+  game -> worker [label="validated SQL"];
+  worker -> practice [label="SELECT only"];
+}
