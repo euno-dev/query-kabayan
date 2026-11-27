@@ -16,6 +16,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.4'
       - run: flutter create . --platforms=android --org com.querykabayan
       - run: python ../tools/configure_native_shells.py
       - run: flutter pub get
@@ -37,6 +38,7 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.4'
       - run: flutter config --enable-windows-desktop
       - run: flutter create . --platforms=windows --org com.querykabayan
       - run: python ../tools/configure_native_shells.py
