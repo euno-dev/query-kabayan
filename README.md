@@ -4,7 +4,7 @@
 
 ## Download and source folders
 
-The installable builds are attached to [release v1.0.0](https://github.com/euno-dev/query-kabayan/releases/tag/v1.0.0) in the private repository.
+The installable builds are attached to [the latest release](https://github.com/euno-dev/query-kabayan/releases/latest) in the private repository.
 
 | Edition | Source | Release file |
 | --- | --- | --- |

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { grade, validate } from '../src/grading.js';
 import { stageStory } from '../src/storyStage.js';
+import { fitPortrait } from '../src/portraitGeometry.js';
 
 const asset = name => fileURLToPath(new URL('../assets/database/' + name, import.meta.url));
 const content = new DatabaseSync(asset('content.sqlite'), {readOnly: true});
@@ -38,4 +39,14 @@ for (const avatar of ['boy', 'girl']) {
 assert.equal(validate('SELECT "two;three";'), 'SELECT "two;three"');
 assert.throws(() => validate('SELECT 1; SELECT 2'));
 assert.throws(() => validate('SELECT name FROM sqlite_schema'));
+for (const pose of ['neutral', 'worried']) {
+  const png = readFileSync(new URL('../assets/art/cast/cara_' + pose + '_left.png', import.meta.url));
+  const image = {width: png.readUInt32BE(16), height: png.readUInt32BE(20)};
+  const frame = {width: 312 * 110 / 75, height: 575};
+  assert.ok(frame.width / image.width * image.height > frame.height, pose);
+  const fitted = fitPortrait(frame, image);
+  assert.ok(fitted.height <= frame.height && fitted.width <= frame.width, pose);
+  assert.ok(Math.abs(fitted.width / fitted.height - image.width / image.height) < 1e-10, pose);
+  assert.ok(Math.abs(fitted.left * 2 + fitted.width - frame.width) < 1e-10, pose);
+}
 console.log('All 20 bundled SQL solutions, campaign chapters and evidence entries verified.');

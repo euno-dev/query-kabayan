@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { backgrounds, portraits } from './assets';
+import { fitPortrait } from './portraitGeometry';
 
 export const C = {
   ink: '#18242b', paper: '#f3eee5', sea: '#a4c9c5', rule: '#536267',
@@ -29,13 +30,17 @@ export function Portrait({ name, expression = 'neutral', right, active = true, s
   const source = options?.[`${expression}_left`] ?? options?.neutral_left;
   if (!source) return null;
   const {width, height} = Image.resolveAssetSource(source);
+  const frame = StyleSheet.flatten(style);
+  const bounds = fitPortrait(frame, {width, height});
+  const imageStyle = {
+    position: 'absolute', bottom: 0, ...bounds,
+    transform: [{scaleX: right ? 1 : -1}],
+  };
   return <View style={style}>
     <Image source={source} fadeDuration={0} resizeMode="contain"
-      style={{position: 'absolute', bottom: 0, width: '100%', height: undefined, aspectRatio: width / height,
-        transform: [{scaleX: right ? 1 : -1}], tintColor: undefined}} />
+      style={imageStyle} />
     {!active && <Image source={source} fadeDuration={0} resizeMode="contain"
-      style={{position: 'absolute', bottom: 0, width: '100%', height: undefined, aspectRatio: width / height,
-        transform: [{scaleX: right ? 1 : -1}], tintColor: '#000', opacity: .14}} />}
+      style={[imageStyle, {tintColor: '#000', opacity: .14}]} />}
   </View>;
 }
 export function Overlay({ title, close, children }) {

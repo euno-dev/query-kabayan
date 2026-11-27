@@ -2,13 +2,14 @@
   "expo": {
     "name": "Query, Kabayan!",
     "slug": "query-kabayan-native",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "landscape",
     "icon": "./branding/query_kabayan.png",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#18242B",
     "android": {
       "package": "com.querykabayan.reactnative",
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./branding/query_kabayan_foreground.png",
         "backgroundColor": "#18242B"
