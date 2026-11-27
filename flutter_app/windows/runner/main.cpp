@@ -2,6 +2,7 @@
 #include <flutter/flutter_view_controller.h>
 #include <windows.h>
 
+#include "game_fullscreen.h"
 #include "flutter_window.h"
 #include "utils.h"
 
@@ -34,6 +35,11 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   ::MSG msg;
   while (::GetMessage(&msg, nullptr, 0, 0)) {
+    if (msg.message == WM_KEYDOWN &&
+        (msg.wParam == VK_F11 || (msg.wParam == VK_ESCAPE && game_fullscreen::active))) {
+      if (!(msg.lParam & (1L << 30))) game_fullscreen::Toggle(window.GetHandle());
+      continue;
+    }
     ::TranslateMessage(&msg);
     ::DispatchMessage(&msg);
   }

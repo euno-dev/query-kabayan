@@ -2,11 +2,21 @@
 
 **DAVSU • Gabo and Jodi • 20 real SQL missions • Android and Windows**
 
-> **Release status (2026-11-20):** Offline SQLite course data and all 20 solution queries are verified. The Flutter offline adapter, testing, release scripts, professor documentation and full ERD are included, but the APK and Windows native executable have **not yet been compiled or tested**. This is a developer-ready candidate, not a certified final binary.
+## Download and source folders
+
+The installable builds are attached to [release v1.0.0](https://github.com/euno-dev/query-kabayan/releases/tag/v1.0.0) in the private repository.
+
+| Edition | Source | Release file |
+| --- | --- | --- |
+| Flutter for Android | [flutter_app](flutter_app/) | `Query_Kabayan_Android.apk` |
+| Flutter for Windows | [flutter_app](flutter_app/) | `Query_Kabayan_Flutter_Windows.zip` |
+| React Native for Android | [react_native_app](react_native_app/) | `Query_Kabayan_React_Native.apk` |
+
+Extract the Windows ZIP and run `query_kabayan.exe` with the accompanying DLLs and `data` directory in place. Each Android edition has its own application ID and local save. The React Native edition currently targets Android. Its Windows icon source is in [react_native_app/branding](react_native_app/branding/).
 
 ## What players need
 
-Once the releases pass testing, Android players install **one APK**. Windows players extract **one ZIP** and run `query_kabayan.exe` along with the accompanying DLL and `data` files. **Neither group needs Node.js, MySQL, XAMPP, an account, Wi-Fi or an external server.** Saves stay on the device.
+Install the APK for the Android edition you want, or extract the Flutter Windows release. Both editions run offline with local saves.
 
 ## How it works
 
@@ -45,6 +55,8 @@ flutter run -d windows
 # or: flutter run -d <your-Android-device-id>
 ```
 
+On Windows, maximize the game window or press **F11** for fullscreen on the current monitor. **Esc** or **F11** restores the window. The game preserves its landscape aspect ratio.
+
 ## Rebuild data and ERD (optional)
 
 ```powershell
@@ -60,7 +72,7 @@ Start with `docs/offline/PROFESSOR_DEMO_AND_DEFENSE.md`, followed by:
 
 - `docs/offline/SYSTEM_ARCHITECTURE_AND_IMPLEMENTATION.md` — architecture, algorithm, grading, privacy, data flow, tradeoffs.
 - `docs/offline/PROFESSOR_PROJECT_REPORT.pdf` — printable professor-facing technical report, architecture, verification, defense guide.
-- `docs/offline/ERD_COMPLETE.pdf` and `.svg` — full 14-table entity-relationship model.
+- `docs/offline/ERD_COMPLETE.pdf` and `.svg` — full 15-table entity-relationship model.
 - `docs/offline/DATA_DICTIONARY_AND_NORMALIZATION.md` — every table and column with PK/FK/constraints and normalization.
 - `docs/offline/TEST_PLAN_AND_RESULTS.md` — verified tests versus remaining device/build checks.
 - `docs/offline/GITHUB_REPOSITORY_AND_RELEASE.md` — upload to your GitHub repo, run automated APK/Windows builds.
@@ -82,3 +94,7 @@ The connected account is `euno-dev`; a **new repository has not yet been created
 ## Earlier Windows launcher files
 
 The pre-conversion `.cmd` launchers and older build instructions were moved to `legacy/old_node_mysql_launchers/` to prevent accidental attempts to start MySQL/Node.js. They remain as historical project evidence and are **not** used by the standalone release.
+
+## Corrected relationship between current and archival records
+
+The practice database has **8 related tables**. `student_registry` is the shared identity parent for both `students` and `archived_student_records`. Foreign keys enforce both relationships. See `docs/offline/SCHEMA_CORRECTION_CURRENT_AND_ARCHIVED.md` and the regenerated **15-table** `docs/offline/ERD_COMPLETE.pdf`. The previous 14-table ERD should not be used for professor assessment. This correction preserves all 20 mission results; Android and Windows builds remain pending verification.

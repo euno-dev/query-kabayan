@@ -25,10 +25,23 @@ void main() {
 
   test('character choice changes dialogue without changing case evidence', () {
     final protagonist = storyBeats[0]!.firstWhere((beat) => beat.who == 'p');
-    expect(protagonist.textFor('boy'), contains('evidence'));
-    expect(protagonist.textFor('girl'), contains('flash drives'));
+    expect(protagonist.textFor('boy'), contains('Migs'));
+    expect(protagonist.textFor('girl'), contains('keyboard'));
     expect(caseEvidence.first.fact, contains('twenty'));
     expect(caseEvidence.last.limit, contains('letter'));
+  });
+
+  test('the photo choice has two callbacks and an older-save route', () {
+    final options = storyBeats[0]!.expand((beat) => beat.choices);
+    expect(options.map((choice) => choice.photoFaceUp), containsAll([true, false]));
+    for (final chapter in [2, 20]) {
+      final beat = storyBeats[chapter]!.firstWhere((line) => line.photoUpLine != null);
+      expect({for (final position in [true, false, null])
+        beat.textFor('boy', photoFaceUp: position)}, hasLength(3));
+    }
+    expect(storyBeats[0]!.length, lessThanOrEqualTo(8));
+    expect(storyBeats[0]!.any((line) => line.memory), isFalse);
+    expect(storyBeats[20]!.last.text, contains('fourth chair'));
   });
 
   test('resume recaps cover all unfinished-mission checkpoints', () {

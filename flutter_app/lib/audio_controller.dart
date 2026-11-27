@@ -1,8 +1,8 @@
 import 'package:audioplayers/audioplayers.dart';
 
-/// User-supplied audio. Music and UI effects are separately controlled.
+/// Music and UI effects are separately controlled.
 /// Playback errors (such as browser autoplay restrictions) never block the game.
-enum GameTrack { menu, gameplay, suspense, emotional, result, resolution }
+enum GameTrack { menu, storyOpening, gameplay, suspense, emotional, result, resolution }
 
 class GameAudio {
   GameAudio._();
@@ -16,9 +16,26 @@ class GameAudio {
   bool reducedMotion = false;
   GameTrack? _currentTrack;
   int _trackChange = 0;
+  bool _active = true;
+  Future<void> _silencing = Future.value();
+
+  Future<void> setActive(bool active) async {
+    if (_active == active) return;
+    _active = active;
+    ++_trackChange;
+    if (!active) {
+      _silencing = Future.wait([
+        _musicPlayer.stop(), _effectPlayer.stop(), _clickPlayer.stop(),
+      ]).then<void>((_) {}).catchError((Object _) {});
+      await _silencing;
+    } else if (_currentTrack != null) {
+      await playTrack(_currentTrack!, force: true);
+    }
+  }
 
   static const _tracks = <GameTrack, String>{
-    GameTrack.menu: 'menu.mp3',
+    GameTrack.menu: 'after_class.wav',
+    GameTrack.storyOpening: 'menu.mp3',
     GameTrack.gameplay: 'gameplay.mp3',
     GameTrack.suspense: 'suspense.mp3',
     GameTrack.emotional: 'emotional.mp3',
@@ -30,6 +47,8 @@ class GameAudio {
     if (track == _currentTrack && !force && _musicPlayer.state == PlayerState.playing) return;
     final change = ++_trackChange;
     _currentTrack = track;
+    await _silencing;
+    if (!_active || change != _trackChange) return;
     try {
       if (_musicPlayer.state == PlayerState.playing) {
         // Short fade-out so a flashback never cuts the suspense cue abruptly.
@@ -44,6 +63,7 @@ class GameAudio {
       if (musicVolume <= 0) return;
       await _musicPlayer.setReleaseMode(ReleaseMode.loop);
       await _musicPlayer.setVolume(0);
+      if (!_active || change != _trackChange) return;
       await _musicPlayer.play(AssetSource('audio/${_tracks[track]}'));
       // Gentle fade-in; the game works even if the browser blocks autoplay.
       for (var step = 1; step <= 5; step++) {
@@ -70,10 +90,11 @@ class GameAudio {
   }
 
   Future<void> click() async {
-    if (effectsVolume <= 0) return;
+    if (!_active || effectsVolume <= 0) return;
     try {
       await _clickPlayer.stop();
       await _clickPlayer.setVolume(effectsVolume * .55);
+      if (!_active) return;
       await _clickPlayer.play(AssetSource('audio/click.mp3'));
     } catch (_) {}
   }
@@ -82,10 +103,11 @@ class GameAudio {
   Future<void> failure() => _effect('incorrect.mp3');
 
   Future<void> _effect(String asset) async {
-    if (effectsVolume <= 0) return;
+    if (!_active || effectsVolume <= 0) return;
     try {
       await _effectPlayer.stop();
       await _effectPlayer.setVolume(effectsVolume);
+      if (!_active) return;
       await _effectPlayer.play(AssetSource('audio/$asset'));
     } catch (_) {}
   }

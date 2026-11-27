@@ -13,4 +13,25 @@ void main() {
     ));
     expect(find.text('DAVSU'), findsOneWidget);
   });
+
+  testWidgets('SQL draft survives keyboard insets and rotation', (tester) async {
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    addTearDown(tester.view.resetViewInsets);
+    await tester.binding.setSurfaceSize(const Size(844, 390));
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: GameViewport(child: TextField())),
+    ));
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'SELECT city FROM students');
+    tester.view.viewInsets = FakeViewPadding(bottom: 130 * tester.view.devicePixelRatio);
+    await tester.pumpAndSettle();
+    expect(find.text('SELECT city FROM students'), findsOneWidget);
+    tester.view.resetViewInsets();
+    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.pumpAndSettle();
+    expect(find.text('ROTATE TO LANDSCAPE'), findsOneWidget);
+    await tester.binding.setSurfaceSize(const Size(844, 390));
+    await tester.pumpAndSettle();
+    expect(find.text('SELECT city FROM students'), findsOneWidget);
+  });
 }

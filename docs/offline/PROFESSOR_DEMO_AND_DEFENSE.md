@@ -27,7 +27,7 @@
 
 **How does scoring work?** A mission starts at a maximum of 100 points; each previous wrong attempt reduces a successful score by 10 and each hint by 15. Five unsuccessful attempts reveal a solution and award 10 points. Unsafe rejected SQL does not count as an attempt.
 
-**How is the database normalized?** Students reference programs; enrollment rows bridge students and subjects; case notes and support requests reference archived students; lessons reference chapters; challenges reference lessons. Progress caches a few derived totals deliberately. A 14-table detailed diagram and dictionary accompany the code.
+**How is the database normalized?** Student registry identities connect the current roster and archived records; students reference programs; enrollment rows bridge students and subjects; case notes and support requests reference archived students; lessons reference chapters; challenges reference lessons. Progress caches a few derived totals deliberately. A 15-table detailed diagram and dictionary accompany the code.
 
 **What if players edit their files?** Since the game is fully offline, the local player ultimately controls the device and can manipulate saves or inspect answers. For a classroom learning tool this is an acceptable limitation, unlike a high-stakes centrally graded examination.
 

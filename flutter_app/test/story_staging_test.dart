@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:query_kabayan/screens/story_screen.dart';
+import 'package:query_kabayan/story_data.dart';
+import 'package:query_kabayan/widgets/staged_portrait.dart';
+
+void main() {
+  testWidgets('Eli’s letter uses full-screen scene artwork on each letter beat',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(
+        playerName: 'Gabo', avatar: 'boy', chapter: 20, onDone: () {},
+      ),
+    ));
+    final beats = storyBeats[20]!;
+    final lastLetter = beats.lastIndexWhere((beat) => beat.who == 'e');
+    for (var i = 0; i <= lastLetter; i++) {
+      if (beats[i].who == 'e') {
+        final art = find.byWidgetPredicate((widget) {
+          final image = widget is Image ? widget.image : null;
+          return image is AssetImage && image.assetName.endsWith('/eli_reflection.png');
+        });
+        expect(art, findsOneWidget);
+        expect(tester.getSize(art), const Size(1280, 720));
+        expect(find.byType(StagedPortrait), findsNothing);
+      }
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pump();
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pump();
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  for (final (chapter, beat, illustration) in [
+    (8, 6, 'admin_queue'),
+    (14, 2, 'roster_lab'),
+  ]) {
+    testWidgets('chapter $chapter stages the full exchange without an inset',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(1280, 720));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(MaterialApp(
+        home: StoryScreen(
+          playerName: 'Gabo', avatar: 'boy', chapter: chapter, onDone: () {},
+        ),
+      ));
+      for (var i = 0; i < beat * 2; i++) {
+        await tester.tapAt(const Offset(40, 40));
+        await tester.pump();
+      }
+      final portraits = tester.widgetList<StagedPortrait>(find.byType(StagedPortrait));
+      expect(portraits.singleWhere((portrait) => portrait.active).character, 'gabo');
+      expect(find.byWidgetPredicate((widget) {
+        final image = widget is Image ? widget.image : null;
+        return image is AssetImage && image.assetName.endsWith('/$illustration.png');
+      }), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+    });
+  }
+
+  testWidgets('solemn dialogue gives the speaker and listeners worried poses',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(
+        playerName: 'Gabo', avatar: 'boy', chapter: 16, onDone: () {},
+      ),
+    ));
+
+    final portraits = find.byType(StagedPortrait);
+    expect(portraits, findsNWidgets(2));
+    for (var i = 0; i < 2; i++) {
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pump();
+    }
+    final cast = tester.widgetList<StagedPortrait>(portraits).toList();
+    expect(cast.map((p) => p.expression), everyElement('worried'));
+    expect(cast.singleWhere((p) => p.active).character, 'miguel_santos');
+    expect(cast.singleWhere((p) => !p.active).expression, 'worried');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the opening photo exchange stages both speakers at full size',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(playerName: 'Gabo', avatar: 'boy', onDone: () {}),
+    ));
+
+    expect(find.byType(StagedPortrait), findsNothing);
+    for (var i = 0; i < 3; i++) {
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pump();
+      await tester.tapAt(const Offset(40, 40));
+      await tester.pump();
+    }
+
+    final portraits = find.byType(StagedPortrait);
+    expect(tester.widgetList<StagedPortrait>(portraits).map((p) => p.character),
+        unorderedEquals(['miguel_santos', 'jodi']));
+    expect(tester.widgetList<StagedPortrait>(portraits).map((p) => p.side),
+        unorderedEquals(StageSide.values));
+    for (final element in portraits.evaluate()) {
+      expect(tester.getSize(find.byWidget(element.widget)).width,
+          greaterThan(300));
+    }
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+}

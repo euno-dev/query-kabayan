@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DAVSU story art pilot</title>
+<style>
+@font-face {font-family:Silkscreen;src:url('../flutter_app/assets/Silkscreen-Regular.ttf')}
+body {margin:2rem auto;max-width:1060px;padding:0 1rem;background:#f3eee5;color:#24313a;font:17px/1.55 system-ui}
+h1,h2 {font-family:Silkscreen,monospace}
+figure {margin:0} img {width:100%;image-rendering:pixelated}
+.cast {display:flex;gap:1rem}.cast figure {flex:1;min-width:0}.cast img {height:clamp(130px,26vw,300px);object-fit:contain;background:#ddd5c8}
+</style>
+<h1>DAVSU cast and story art</h1>
+<p>Eli is the rendering reference. The eight companion models use a common three-quarter bust, 300-pixel-high dialogue sprites and a fixed 64-color palette per character. Hard-edged shading and nearest-neighbor scaling keep the pixel grid visible during play. Keep a single face, costume and accessory reference per character for all future shots. Compare eyes, jawline and hair at actual game size.</p>
+<img src="design-baseline/cast-models.png" alt="Nine cast models at dialogue scale with Eli first">
+<h2>Expressions</h2><img src="design-baseline/cast-expressions.png" alt="Exported expressions from the fixed character models">
+<h2>Illustrated sequences</h2><img src="design-baseline/illustrated-scenes.jpg" alt="Thirteen story illustrations featuring the approved Gabo and Jodi models">
+<p>The captions identify each scene asset. A scene holds across dialogue and choices until its setting or time changes. The chapter 4 library photograph and the existing story inserts remain available for close-ups.</p>
+</html>

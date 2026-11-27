@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../api_service.dart';
 import '../theme.dart';
+import '../asset_paths.dart';
 import '../widgets/game_art.dart';
-import '../widgets/pixel_art.dart';
-import '../widgets/pixel_ui.dart';
+import '../widgets/staged_portrait.dart';
 
 class SetupScreen extends StatefulWidget {
   const SetupScreen({super.key, required this.api, required this.playerId,
@@ -40,61 +40,82 @@ class _SetupScreenState extends State<SetupScreen> {
     }
   }
 
-  Widget _character(String value, String name, String description, PixelSprite sprite) {
-    final selected = _avatar == value;
-    return InkWell(
-      onTap: _busy ? null : () => setState(() => _avatar = value),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: 400, height: 440,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          color: selected ? const Color(0xED403350) : const Color(0xDE25263E),
-          border: Border.all(color: selected ? AppColors.accent : AppColors.lavender, width: selected ? 4 : 2),
-          boxShadow: selected ? const [BoxShadow(color: Color(0x88693E5A), blurRadius: 24)] : null,
+  Widget _character(String avatar, String name, StageSide side) {
+    final selected = _avatar == avatar;
+    return Semantics(
+      selected: selected,
+      button: true,
+      label: name,
+      child: InkWell(
+        onTap: _busy ? null : () => setState(() => _avatar = avatar),
+        focusColor: AppColors.seafoam.withValues(alpha: .18),
+        child: ExcludeSemantics(
+          child: Stack(fit: StackFit.expand, children: [
+            // Jodi's source crop has less headroom than Gabo's.
+            Positioned.fill(top: avatar == 'girl' ? 24 : 0, bottom: 18, child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: (bounds) => const LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Colors.white, Colors.transparent], stops: [.80, 1],
+              ).createShader(bounds),
+              child: StagedPortrait(character: name.toLowerCase(), expression: 'front', side: side),
+            )),
+            Align(alignment: Alignment.bottomCenter, child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+              decoration: BoxDecoration(color: selected ? AppColors.glassHover : AppColors.glass,
+                border: Border.all(color: selected ? AppColors.seafoam : AppColors.glassEdge),
+                borderRadius: BorderRadius.circular(18)),
+              child: Text(name, style: const TextStyle(fontSize: 25, color: AppColors.paper)),
+            )),
+          ]),
         ),
-        child: Stack(children: [
-          Positioned(top: 5, left: 15, right: 15, height: 302,
-            child: Center(child: GamePortrait(character: value == 'boy' ? 'gabo' : 'jodi',
-              fallback: sprite, expression: 'happy', size: 202))),
-          Positioned(bottom: 0, left: 0, right: 0, height: 152,
-            child: Container(padding: const EdgeInsets.fromLTRB(17, 8, 17, 6),
-              decoration: BoxDecoration(color: const Color(0xF0151A2E), borderRadius: const BorderRadius.vertical(bottom: Radius.circular(11)),
-                border: Border(top: BorderSide(color: selected ? AppColors.accent : AppColors.lavender, width: 2))),
-              child: Column(children: [
-                Text(name, style: titleStyle(size: 28)),
-                const SizedBox(height: 5),
-                Text(description, textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.paper, fontSize: 14, height: 1.15)),
-                const SizedBox(height: 5),
-                Text(selected ? '✦ SELECTED ✦' : 'TAP TO SELECT',
-                  style: TextStyle(color: selected ? AppColors.success : AppColors.muted, fontSize: 12, fontWeight: FontWeight.w700)),
-              ])),
-          ),
-        ]),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) => Stack(children: [
-    const GameBackground('setup'),
-    Container(color: const Color(0xA514142B)),
-    Positioned(top: 30, left: 0, right: 0,
-      child: Column(children: [
-        Text('Choose Your Perspective', style: titleStyle(size: 45)),
-        const Text('One friendship, two ways of seeing the truth.',
-          style: TextStyle(color: AppColors.paper, fontSize: 19)),
+  Widget build(BuildContext context) {
+    final isJodi = _avatar == 'girl';
+    final name = isJodi ? 'Jodi' : 'Gabo';
+    return Stack(fit: StackFit.expand, children: [
+      const GameBackground('setup'),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.centerLeft, end: Alignment.centerRight,
+        colors: [Color(0xF318242B), Color(0xDB18242B), Color(0x0018242B)],
+        stops: [0, .26, .64],
+      ))),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.bottomCenter, end: Alignment.topCenter,
+        colors: [Color(0xF018242B), Color(0x0018242B)], stops: [0, .32],
+      ))),
+      Positioned(left: 56, top: 94, width: 350, child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Transform.rotate(angle: -.055, child: Container(width: 180, height: 110, padding: const EdgeInsets.fromLTRB(5, 5, 5, 13), color: const Color(0xFFEAE0CB), child: Image.asset(AssetPaths.card('friends_photo')!, fit: BoxFit.cover, filterQuality: FilterQuality.none))),
+          const SizedBox(height: 28),
+          const Text('Choose your\nperspective', style: TextStyle(
+            color: AppColors.paper, fontSize: 42, height: 1.08)),
+          const SizedBox(height: 32),
+          Text(isJodi ? '“Tabingi na naman. May tape pa kaya sa drawer ni Eli?”'
+              : '“Teka, tabingi yung banner. Kita sa litrato, ’no?”',
+            style: const TextStyle(color: AppColors.paper, fontSize: 23, height: 1.35)),
+          const SizedBox(height: 36),
+          FilledButton(
+            onPressed: _busy ? null : _continue,
+            style: FilledButton.styleFrom(backgroundColor: AppColors.glass,
+              foregroundColor: AppColors.paper, minimumSize: const Size(224, 54),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4))),
+            child: Text(_busy ? 'Saving…' : 'Play as $name'),
+          ),
+          if (_error != null) Padding(padding: const EdgeInsets.only(top: 12),
+            child: Text(_error!, style: const TextStyle(color: AppColors.seafoam))),
+        ],
+      )),
+      Positioned(left: 430, right: 30, bottom: 38, height: 480, child: Row(children: [
+        Expanded(child: _character('boy', 'Gabo', StageSide.left)),
+        const SizedBox(width: 12),
+        Expanded(child: _character('girl', 'Jodi', StageSide.right)),
       ])),
-    Positioned(top: 120, left: 200, right: 200,
-      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        _character('boy', 'GABO', 'Curious, practical, and determined to find the missing answer.', Sprites.boy),
-        _character('girl', 'JODI', 'Observant, empathetic, and determined to see the whole story.', Sprites.girl),
-      ])),
-    if (_error != null) Positioned(bottom: 82, left: 250, right: 250,
-      child: Center(child: Text(_error!, style: const TextStyle(color: AppColors.error, fontSize: 16)))),
-    Positioned(left: 486, width: 308, bottom: 24,
-      child: PixelButton(label: _busy ? 'SAVING...' : 'CONFIRM CHARACTER ▶',
-        onPressed: _busy ? null : _continue)),
-  ]);
+    ]);
+  }
 }

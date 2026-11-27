@@ -11,6 +11,7 @@ File: `practice.sqlite`
 | Column | SQLite type | Key | Nullable | Meaning |
 |---|---|---|---|---|
 | `archive_id` | `INTEGER` | PK | No |  |
+| `registry_id` | `INTEGER` | FK → `student_registry.registry_id` | No | Stable person reference (registry primary key or child foreign key) |
 | `first_name` | `TEXT` |  | No |  |
 | `last_name` | `TEXT` |  | No |  |
 | `school_year` | `TEXT` |  | No |  |
@@ -47,11 +48,20 @@ File: `practice.sqlite`
 | `program_name` | `TEXT` |  | No |  |
 | `department` | `TEXT` |  | No |  |
 
+### `student_registry` (25 starter rows)
+
+| Column | SQLite type | Key | Nullable | Meaning |
+|---|---|---|---|---|
+| `registry_id` | `INTEGER` | PK | No | Stable person reference (registry primary key or child foreign key) |
+| `first_name` | `TEXT` |  | No |  |
+| `last_name` | `TEXT` |  | No |  |
+
 ### `students` (20 starter rows)
 
 | Column | SQLite type | Key | Nullable | Meaning |
 |---|---|---|---|---|
 | `student_id` | `INTEGER` | PK | No |  |
+| `registry_id` | `INTEGER` | FK → `student_registry.registry_id` | No | Stable person reference (registry primary key or child foreign key) |
 | `first_name` | `TEXT` |  | No |  |
 | `last_name` | `TEXT` |  | No |  |
 | `program_id` | `INTEGER` | FK → `programs.program_id` | No |  |
@@ -174,6 +184,7 @@ File: `progress.sqlite`
 | `player_id` | `INTEGER` | PK | No |  |
 | `display_name` | `TEXT` |  | No |  |
 | `avatar_choice` | `TEXT` |  | No | Gabo (boy) or Jodi (girl) |
+| `photo_face_up` | `INTEGER` |  | Yes | Opening photograph choice (1 shown, 0 turned over, NULL before choice or for older saves) |
 | `created_at` | `TEXT` |  | No |  |
 
 
@@ -187,13 +198,15 @@ File: `progress.sqlite`
 
 - Practice dataset is intentionally independent from player state: learner SELECT cannot mutate saves.
 
+- Within practice.sqlite, `students.registry_id` and `archived_student_records.registry_id` both have enforced FKs to `student_registry.registry_id`; this corrects the disconnected subgraphs in the previous ERD.
+
 ## Normalization summary
 
 1. **1NF:** atomic columns and unique row identifiers; `enrollments` links student + subject rather than repeating subjects on `students`.
 
 2. **2NF:** composite-key `player_challenge_status` stores facts about that full player–challenge pair.
 
-3. **3NF:** lessons refer to chapters, challenges refer to lessons, and current student names are not repeated in enrollments; archived cases and administrative notes are separate entities.
+3. **3NF:** lesson/chapter and support/archive relationships are key-based. `student_registry` provides a shared identity for current and archived records. The repeated name columns in student snapshots are an **intentional denormalization**, retained to preserve existing teaching queries.
 
 4. **Derived summaries:** `player_progress` deliberately caches chapter totals and status, updated atomically by the game engine for fast progress display. This is a documented denormalization.
 

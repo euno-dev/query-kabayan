@@ -3,8 +3,7 @@ import 'package:flutter/material.dart';
 import '../api_service.dart';
 import '../theme.dart';
 import '../widgets/game_art.dart';
-import '../widgets/staged_portrait.dart';
-import '../widgets/pixel_ui.dart';
+import '../audio_controller.dart';
 import '../widgets/game_settings.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -20,6 +19,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ServerHealth? _health;
   bool _hasProgress = false;
 
+  bool _restarting = false;
+
   @override
   void initState() { super.initState(); _check(); }
 
@@ -34,6 +35,36 @@ class _HomeScreenState extends State<HomeScreen> {
       } on ApiException { /* Health is independent of saved progress. */ }
     }
     if (mounted) setState(() { _health = health; _hasProgress = progressExists; });
+  }
+
+  Future<void> _restart() async {
+    if (_restarting) return;
+    if (_hasProgress) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (dialog) => AlertDialog(
+          title: const Text('Restart this case?'),
+          content: const Text('Your scores, attempts, and mission progress will be cleared. You can choose either character and begin again.'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Keep playing')),
+            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Restart case')),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+    }
+    setState(() => _restarting = true);
+    try {
+      await widget.api.restartCase(1);
+      if (!mounted) return;
+      setState(() => _hasProgress = false);
+      widget.onStart();
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Couldn’t restart the case. Please try again.')));
+    } finally {
+      if (mounted) setState(() => _restarting = false);
+    }
   }
 
   void _showHowToPlay() => showDialog<void>(context: context, builder: (c) => AlertDialog(
@@ -58,70 +89,44 @@ class _HomeScreenState extends State<HomeScreen> {
     actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('CLOSE'))],
   ));
 
+  Widget _menuItem(String label, VoidCallback? action) => TextButton(
+    onPressed: action == null ? null : () { GameAudio.instance.click(); action(); },
+    style: TextButton.styleFrom(
+      foregroundColor: AppColors.paper, alignment: Alignment.centerLeft,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      minimumSize: const Size(250, 48), shape: const RoundedRectangleBorder(),
+      textStyle: const TextStyle(fontFamily: gameFontFamily, fontSize: 23),
+    ),
+    child: Text(label),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final status = switch (_health) {
-      null => 'OPENING LOCAL DATABASE…',
-      ServerHealth.ok => 'OFFLINE  •  READY TO PLAY',
-      ServerHealth.databaseProblem => 'LOCAL DATABASE ERROR',
-      ServerHealth.offline => 'LOCAL DATA UNAVAILABLE',
-    };
-    final color = _health == ServerHealth.ok ? AppColors.success :
-      _health == null ? AppColors.muted : AppColors.error;
+    final ready = _health == ServerHealth.ok && !_restarting;
     return Stack(children: [
       const GameBackground('title'),
-      Container(decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0x6611192B), Color(0xA31B1732), Color(0xCB141526)],
-        stops: [0, .52, 1],
+      const Positioned.fill(child: DecoratedBox(decoration: BoxDecoration(
+        gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight,
+          colors: [Color(0xAB18242B), Color(0x7818242B), Colors.transparent], stops: [0, .28, .58]),
       ))),
-      // Two non-overlapping scenic portraits. Never cover the centered menu.
-      Positioned(left: -10, bottom: 0, width: 450, height: 535,
-        child: const StagedPortrait(character: 'gabo', expression: 'happy')),
-      Positioned(right: -10, bottom: 0, width: 450, height: 535,
-        child: const StagedPortrait(character: 'jodi', expression: 'happy')),
-      Positioned(top: 30, left: 360, width: 560,
-        child: Column(children: [
-          Container(padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 7),
-            decoration: BoxDecoration(color: const Color(0xDF27223D), borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.accent, width: 1.5)),
-            child: const Text('✦  DAVSU  •  A FILIPINO SQL MYSTERY  ✦',
-              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.paper, letterSpacing: 1.1))),
-          const SizedBox(height: 20),
-          Text('Query,\nKabayan!', textAlign: TextAlign.center,
-            style: titleStyle(size: 90).copyWith(height: .86,
-              shadows: const [Shadow(color: Color(0xFF231126), offset: Offset(5, 7), blurRadius: 1),
-                Shadow(color: Color(0xFFA55E62), blurRadius: 17)])),
-          const SizedBox(height: 10),
-          Text('THE RECORDS WE LEAVE BEHIND', style: titleStyle(size: 23, color: AppColors.paper)),
+      const Positioned(left: 66, top: 62, child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Query, Kabayan!', style: TextStyle(fontSize: 50, height: 1.1, color: AppColors.paper)),
+          SizedBox(height: 9),
+          Text('The Records We Leave Behind', style: TextStyle(fontSize: 18, color: AppColors.seafoam)),
+      ])),
+      Positioned(left: 56, bottom: 68, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _menuItem(_hasProgress ? 'Continue case' : 'Start game', ready ? widget.onStart : null),
+        _menuItem('Restart case', ready ? _restart : null),
+        _menuItem('How to play', _showHowToPlay),
+        _menuItem('Settings', () => showGameSettings(context)),
+        _menuItem('Credits', _showCredits),
+      ])),
+      if (_health != ServerHealth.ok)
+        Positioned(left: 68, bottom: 15, child: Row(children: [
+          Text(_health == null ? 'Opening local database…' : 'Local data unavailable'),
+          if (_health != null) TextButton(onPressed: _check, child: const Text('Retry')),
         ])),
-      Positioned(left: 475, width: 330, top: 348,
-        child: Column(children: [
-          PixelButton(label: _hasProgress ? '▶  CONTINUE CASE' : '▶  START GAME',
-            onPressed: _health == ServerHealth.ok ? widget.onStart : null),
-          const SizedBox(height: 11),
-          PixelButton(label: '📖  HOW TO PLAY', color: AppColors.lavender, onPressed: _showHowToPlay),
-          const SizedBox(height: 11),
-          PixelButton(label: '⚙  SETTINGS', color: AppColors.paper,
-            onPressed: () => showGameSettings(context)),
-          const SizedBox(height: 11),
-          PixelButton(label: '✦  CREDITS', color: AppColors.lavender, onPressed: _showCredits),
-        ])),
-      Positioned(left: 414, right: 414, bottom: 16,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: const Color(0xE916182E),
-            borderRadius: BorderRadius.circular(10), border: Border.all(color: color, width: 1.5)),
-          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(Icons.circle, color: color, size: 10),
-            const SizedBox(width: 8),
-            Text(status, style: TextStyle(color: color, fontSize: 13, fontWeight: FontWeight.bold)),
-            if (_health == ServerHealth.offline || _health == ServerHealth.databaseProblem) ...[
-              const SizedBox(width: 5),
-              TextButton(onPressed: _check, child: const Text('RETRY')),
-            ],
-          ])),
-      ),
     ]);
   }
 }

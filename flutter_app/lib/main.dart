@@ -52,13 +52,14 @@ class GameRoot extends StatefulWidget {
   State<GameRoot> createState() => _GameRootState();
 }
 
-class _GameRootState extends State<GameRoot> {
+class _GameRootState extends State<GameRoot> with WidgetsBindingObserver {
   int playerId = 1; // single on-device player (no network identity)
   final ApiService _api = ApiService();
 
   GameStage _stage = GameStage.home;
   String _name = '';
   String _avatar = 'boy';
+  bool? _photoFaceUp;
   List<CourseChallenge> _course = [];
   int _index = 0;
   int _storyChapter = 0;
@@ -67,9 +68,23 @@ class _GameRootState extends State<GameRoot> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    didChangeAppLifecycleState(WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) GameAudio.instance.playTrack(GameTrack.menu);
     });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    GameAudio.instance.setActive(state == AppLifecycleState.resumed);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    GameAudio.instance.setActive(false);
+    super.dispose();
   }
 
   void _updateTrack() {
@@ -78,7 +93,7 @@ class _GameRootState extends State<GameRoot> {
       GameStage.mission => _index >= 12 ? GameTrack.suspense : GameTrack.gameplay,
       GameStage.complete => GameTrack.emotional,
       GameStage.story => _storyChapter >= 19 ? GameTrack.emotional :
-        (_storyChapter >= 5 ? GameTrack.suspense : GameTrack.menu),
+        (_storyChapter >= 5 ? GameTrack.suspense : GameTrack.storyOpening),
     };
     GameAudio.instance.playTrack(track);
   }
@@ -87,6 +102,7 @@ class _GameRootState extends State<GameRoot> {
     try {
       playerId = await _api.ensureGuest();
       final p = await _api.getProgress(playerId);
+      _photoFaceUp = await _api.getPhotoChoice(playerId);
       if (p != null) {
         _name = p.displayName == 'Guest' ? '' : p.displayName;
         _avatar = p.avatarChoice;
@@ -174,6 +190,11 @@ class _GameRootState extends State<GameRoot> {
           avatar: _avatar,
           chapter: _storyChapter,
           recap: _resumeRecap,
+          photoFaceUp: _photoFaceUp,
+          onPhotoChoice: (faceUp) async {
+            await _api.savePhotoChoice(playerId, faceUp);
+            if (mounted) setState(() => _photoFaceUp = faceUp);
+          },
           onDone: _afterStory,
         );
       case GameStage.mission:

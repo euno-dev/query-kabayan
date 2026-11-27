@@ -3,6 +3,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE players (
  player_id INTEGER PRIMARY KEY, display_name TEXT NOT NULL DEFAULT 'Gabo',
  avatar_choice TEXT NOT NULL DEFAULT 'boy' CHECK(avatar_choice IN ('boy','girl')),
+ photo_face_up INTEGER CHECK(photo_face_up IN (0,1)),
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE player_challenge_status (

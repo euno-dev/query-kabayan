@@ -3,6 +3,12 @@
 All pictures (backgrounds, character portraits, dialogue cards) are loaded through ONE file: `art/asset_manifest.json`.
 Until you add art, every screen shows the built-in placeholder, so the game always runs.
 
+## Pixel detail and lighting
+
+Use Eli’s dialogue portrait for facial detail and the courtyard folder illustration for environment detail. Check new art at the size it occupies in gameplay. Hair, clothing edges and shadows should have visible fine pixel steps. Keep eyes, expressions, fingers and small story objects readable in landscape. Export game art with nearest-neighbor sampling.
+
+Match adjacent shots of the same location. Use neutral window light for classrooms, cool diffuse light for rain, and small warm pools near lamps at night. The title can hold late-afternoon warmth. Check the images side by side in the [scene lighting sheet](design-baseline/scene-lighting.jpg).
+
 ## Steps (Windows PowerShell, from the project root)
 1. Put the image files anywhere under `art/` (for example `art/backgrounds/title.png`, `art/portraits/ate_liza_happy.png`). Allowed: `.png`, `.webp`, `.jpg`.
 2. Open `art/asset_manifest.json` and replace `null` with the path **relative to the `art/` folder**, using forward slashes:

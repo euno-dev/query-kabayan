@@ -4,6 +4,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../story_data.dart';
+import '../widgets/story_phone.dart';
+import '../asset_paths.dart';
 import '../audio_controller.dart';
 import '../theme.dart';
 import '../widgets/game_art.dart';
@@ -19,8 +21,12 @@ class StoryScreen extends StatefulWidget {
     required this.onDone,
     this.chapter = 0,
     this.recap = false,
+    this.photoFaceUp,
+    this.onPhotoChoice,
   });
 
+  final bool? photoFaceUp;
+  final Future<void> Function(bool)? onPhotoChoice;
   final String playerName;
   final String avatar;
   final VoidCallback onDone;
@@ -42,19 +48,9 @@ class _StoryScreenState extends State<StoryScreen> {
   List<StoryBeat> get _beats {
     if (widget.recap) {
       return [
-        const StoryBeat(
-          'n',
-          'PREVIOUSLY AT DAVSU — The investigation continues.',
-        ),
-        StoryBeat(
-          'n',
-          storyRecaps[widget.chapter] ??
-              'The last evidence has been saved to your Case File.',
-        ),
-        const StoryBeat(
-          'p',
-          'We know which question comes next. Let’s continue.',
-        ),
+        const StoryBeat('n', 'PREVIOUSLY AT DAVSU — The investigation continues.'),
+        StoryBeat('n', storyRecaps[widget.chapter] ?? 'The last evidence has been saved to your Case File.'),
+        const StoryBeat('p', 'We know which question comes next. Let’s continue.'),
       ];
     }
     return storyBeats[widget.chapter] ?? storyBeats[0]!;
@@ -65,7 +61,7 @@ class _StoryScreenState extends State<StoryScreen> {
   String get _friendKey => widget.avatar == 'girl' ? 'gabo' : 'jodi';
   String get _playerName => widget.avatar == 'girl' ? 'Jodi' : 'Gabo';
   String get _friendName => widget.avatar == 'girl' ? 'Gabo' : 'Jodi';
-  String get _text => _beat.textFor(widget.avatar);
+  String get _text => _beat.textFor(widget.avatar, photoFaceUp: widget.photoFaceUp);
 
   String get _heading {
     if (widget.recap) return 'CASE JOURNAL  •  PREVIOUSLY ON QUERY, KABAYAN!';
@@ -112,11 +108,15 @@ class _StoryScreenState extends State<StoryScreen> {
     _ => 'DAVSU • CAMPUS',
   };
 
-  String? get _illustration => switch (_beat.illustration) {
-    'friends_photo' => 'assets/art/story/friends_photo.png',
-    'eli_reflection' => 'assets/art/story/eli_reflection.png',
-    _ => null,
-  };
+  String? get _sceneArt {
+    for (var i = _index; i >= 0; i--) {
+      final beat = _beats[i];
+      if (beat.memory != _beat.memory) break;
+      if (beat.sceneArt != null) return AssetPaths.card(beat.sceneArt!);
+      if (beat.scene != null) break;
+    }
+    return null;
+  }
 
   @override
   void initState() {
@@ -132,38 +132,34 @@ class _StoryScreenState extends State<StoryScreen> {
   }
 
   GameTrack get _sceneTrack {
-    // Warm flashbacks retain the nostalgic menu theme. Present-day records
+    // Warm flashbacks retain the opening story theme. Present-day records
     // use the quieter investigation track until the final emotional reveal.
-    if (widget.recap || _beat.memory) return GameTrack.menu;
-    if (widget.chapter >= 19 ||
-        _background == 'memorial' ||
-        _background == 'rainy_courtyard') {
+    if (widget.recap || _beat.memory) return GameTrack.storyOpening;
+    if (widget.chapter >= 19 || _background == 'memorial' || _background == 'rainy_courtyard') {
       return GameTrack.emotional;
     }
     if (widget.chapter >= 5) return GameTrack.suspense;
-    return GameTrack.menu;
+    return GameTrack.storyOpening;
   }
 
-  void _startTyping() {
+  void _startTyping({bool resume = false}) {
     GameAudio.instance.playTrack(_sceneTrack);
     _typewriter?.cancel();
     final total = _text.runes.length;
-    _visibleCharacters = _instantText ? total : 0;
+    if (_beat.chatSender != null) {
+      _visibleCharacters = total;
+      return;
+    }
+    if (!resume) _visibleCharacters = _instantText ? total : 0;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _dialogueScroll.hasClients) _dialogueScroll.jumpTo(0);
+      if (!resume && mounted && _dialogueScroll.hasClients) _dialogueScroll.jumpTo(0);
     });
     if (_instantText || total == 0) return;
     _typewriter = Timer.periodic(const Duration(milliseconds: 24), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      setState(() {
-        _visibleCharacters = math.min(total, _visibleCharacters + 2);
-      });
+      if (!mounted) { timer.cancel(); return; }
+      setState(() { _visibleCharacters = math.min(total, _visibleCharacters + 2); });
       if (_visibleCharacters >= total) timer.cancel();
-      if (_visibleCharacters % 12 == 0 || _visibleCharacters >= total)
-        _keepLatestLineVisible();
+      if (_visibleCharacters % 12 == 0 || _visibleCharacters >= total) _keepLatestLineVisible();
     });
   }
 
@@ -179,20 +175,17 @@ class _StoryScreenState extends State<StoryScreen> {
 
   void _revealText() {
     _typewriter?.cancel();
-    setState(() {
-      _visibleCharacters = _text.runes.length;
-    });
+    setState(() { _visibleCharacters = _text.runes.length; });
     _keepLatestLineVisible();
   }
 
   void _next() {
-    GameAudio.instance.click();
-    if (_visibleCharacters < _text.runes.length) {
-      _revealText();
+    if (_visibleCharacters >= _text.runes.length &&
+        _beat.choices.isNotEmpty && !_selectedChoices.containsKey(_index)) {
       return;
     }
-    if (_beat.choices.isNotEmpty && !_selectedChoices.containsKey(_index))
-      return;
+    GameAudio.instance.click();
+    if (_visibleCharacters < _text.runes.length) { _revealText(); return; }
     if (_index == _beats.length - 1) {
       widget.onDone();
     } else {
@@ -204,24 +197,36 @@ class _StoryScreenState extends State<StoryScreen> {
   }
 
   void _toggleInstantText() {
-    setState(() {
-      _instantText = !_instantText;
-    });
+    setState(() { _instantText = !_instantText; });
     if (_instantText) _revealText();
   }
 
-  void _choose(StoryChoice choice) {
+  bool _savingChoice = false;
+
+  Future<void> _choose(StoryChoice choice) async {
     GameAudio.instance.click();
-    if (_selectedChoices.containsKey(_index)) return;
-    setState(() {
-      _selectedChoices[_index] = choice;
-    });
+    if (_savingChoice || _selectedChoices.containsKey(_index)) return;
+    if (choice.photoFaceUp != null && widget.onPhotoChoice != null) {
+      _savingChoice = true;
+      try {
+        await widget.onPhotoChoice!(choice.photoFaceUp!);
+      } catch (_) {
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Couldn’t save that choice. Tap it to try again.')));
+        return;
+      } finally {
+        _savingChoice = false;
+      }
+      if (!mounted) return;
+    }
+    setState(() { _selectedChoices[_index] = choice; });
     _keepLatestLineVisible();
   }
 
   String _speakerName(String code) => switch (code) {
     'p' => _playerName,
     'f' => _friendName,
+    'v' => 'FIRST-YEAR STUDENT',
     'm' => 'MIGUEL',
     'l' => 'MS. LIZA',
     'h' => 'ELI (MEMORY)',
@@ -231,108 +236,174 @@ class _StoryScreenState extends State<StoryScreen> {
     _ => 'DAVSU • CASE JOURNAL',
   };
 
-  String get _rightKey => switch (_beat.who) {
+  String? _characterFor(String speaker) => switch (speaker) {
+    'p' => _playerKey,
+    'f' => _friendKey,
+    'v' => 'visitor',
     'm' => 'miguel_santos',
     'l' => 'ms_liza_reyes',
-    'h' || 'e' => 'eli',
+    'h' => 'eli',
     'c' => 'cara_dela_cruz',
     'a' => 'aling_nene',
-    _ => _friendKey,
+    _ => null,
   };
 
-  Widget _portrait(String key, {bool active = true}) => StagedPortrait(
+  // Keep the cast in place across a spoken exchange. Changes of location,
+  // time, or scene art start a new exchange, as do narration and written text.
+  int? _castBeat(List<StoryBeat> beats) {
+    if (_characterFor(_beat.who) != null) return _index;
+    // Carry the cast through narration in the same location and timeline.
+    // Opening narration uses the first spoken exchange in that scene.
+    bool boundary(int i) => beats[i].scene != null || beats[i].sceneArt != null ||
+        beats[i].memory != beats[i - 1].memory || beats[i].chatSender != null ||
+        beats[i - 1].chatSender != null || beats[i].who == 'e' || beats[i - 1].who == 'e';
+    for (var i = _index; i > 0 && !boundary(i); i--) {
+      if (_characterFor(beats[i - 1].who) != null) return i - 1;
+    }
+    for (var i = _index + 1; i < beats.length && !boundary(i); i++) {
+      if (_characterFor(beats[i].who) != null) return i;
+    }
+    return null;
+  }
+
+  Map<String, double> _portraitPositions(List<StoryBeat> beats, Map<String, double> illustrated, int castBeat) {
+    var first = castBeat;
+    while (first > 0 && beats[first].scene == null &&
+        beats[first].sceneArt == null &&
+        beats[first - 1].memory == beats[first].memory &&
+        _characterFor(beats[first - 1].who) != null) {
+      first--;
+    }
+    final speakers = <String>[];
+    var current = 0;
+    for (var i = first; i < beats.length; i++) {
+      final line = beats[i];
+      final character = _characterFor(line.who);
+      if (character == null || line.memory != beats[first].memory ||
+          (i > first && (line.scene != null || line.sceneArt != null))) break;
+      if (!illustrated.containsKey(character)) speakers.add(character);
+      if (i == castBeat) current = speakers.length;
+    }
+    if (speakers.isEmpty) return const {};
+    final slots = <String?>[null, null];
+    String? previous;
+    void seat(String speaker) {
+      if (!slots.contains(speaker)) {
+        final open = slots.indexOf(null);
+        var side = open >= 0 ? open : 1 - slots.indexOf(previous!);
+        if (speaker == 'miguel_santos') {
+          if (slots[1] == previous) slots[0] = previous;
+          side = 1;
+        } else if (slots[1] == 'miguel_santos' && slots[0] != previous) {
+          side = 0;
+        }
+        slots[side] = speaker;
+      }
+      previous = speaker;
+    }
+    // Establish the first pair, then replace the listener when a new speaker enters.
+    final openingPair = speakers.toSet().take(2).toList();
+    if (openingPair.contains('miguel_santos')) {
+      slots[1] = 'miguel_santos';
+      slots[0] = openingPair.where((s) => s != 'miguel_santos').firstOrNull;
+    } else {
+      for (var i = 0; i < openingPair.length; i++) slots[i] = openingPair[i];
+    }
+    for (final speaker in speakers.take(current)) seat(speaker);
+    return {
+      if (slots[0] != null) slots[0]!: .17,
+      if (slots[1] != null) slots[1]!: .83,
+    };
+  }
+
+  // Crown-to-chin heights measured with each dialogue sprite at 110 px wide.
+  // Framing varies between exports, so equal canvas widths give unequal heads.
+  static const _headHeights = {
+    'cara_dela_cruz': 75, 'gabo': 62, 'jodi': 76, 'eli': 56,
+    'miguel_santos': 62, 'ms_liza_reyes': 71, 'aling_nene': 68,
+    'prof_ramon_valdez': 67, 'karlo_aquino': 60,
+  };
+
+  double _portraitWidth(String character) =>
+      312.0 * 110 / (_headHeights[character] ?? 65);
+
+  // Horizontal eye positions in the authored 16:9 scene illustrations.
+  static const _blocking = <String, Map<String, double>>{
+    'saved_seat': {'eli': .35},
+    'folder_string': {'miguel_santos': .46},
+    'first_visitor': {'visitor': .82, 'jodi': .24, 'gabo': .46, 'miguel_santos': .64},
+    'admin_queue': {'eli': .28, 'miguel_santos': .49},
+    'archive_ledger': {'cara_dela_cruz': .15, 'miguel_santos': .33, 'gabo': .50, 'jodi': .67, 'ms_liza_reyes': .84},
+    'canteen_count': {'aling_nene': .21, 'gabo': .45, 'jodi': .65, 'miguel_santos': .84},
+    'canteen_help': {'eli': .59},
+    'canteen_lunch': {'eli': .23, 'gabo': .40, 'jodi': .56, 'miguel_santos': .74},
+    'classroom_clipboard': {'ms_liza_reyes': .14, 'cara_dela_cruz': .30, 'gabo': .50, 'jodi': .68, 'miguel_santos': .86},
+    'corridor_bench': {'eli': .42, 'miguel_santos': .67},
+    'courtyard_folder': {'miguel_santos': .22, 'gabo': .52, 'jodi': .81},
+    'eli_library_shelf': {'eli': .70},
+    'folder_handoff': {'eli': .28, 'miguel_santos': .74},
+    'lab_photo': {'gabo': .36, 'jodi': .51, 'miguel_santos': .67},
+    'letter_opening': {'gabo': .24, 'miguel_santos': .51, 'jodi': .78},
+    'morning_memorial': {'gabo': .25, 'jodi': .43, 'miguel_santos': .64},
+    'plaza_photo': {'eli': .44, 'gabo': .59, 'jodi': .76, 'miguel_santos': .24},
+    'printer_forms': {'eli': .20, 'gabo': .46, 'jodi': .66},
+    'rainy_lab': {'eli': .25, 'gabo': .58, 'jodi': .85},
+    'roster_lab': {'gabo': .26, 'miguel_santos': .34, 'ms_liza_reyes': .46, 'jodi': .63},
+  };
+
+  bool get _solemn {
+    if (widget.recap) return true;
+    for (var i = _index; i >= 0; i--) {
+      final direction = _beats[i].solemn;
+      if (direction != null) return direction;
+    }
+    return _beat.mood == 'worried';
+  }
+
+  Widget _portrait(String key, {required StageSide side, bool active = true}) => StagedPortrait(
     character: key,
-    expression: active ? _beat.mood : 'neutral',
+    side: side,
+    expression: _solemn ? 'worried' : active ? _beat.mood : 'neutral',
     active: active,
   );
 
   void _showDialogueLog() {
     _typewriter?.cancel();
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: AppColors.ink,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720, maxHeight: 590),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.menu_book, color: AppColors.accent),
-                    const SizedBox(width: 8),
-                    const Expanded(
-                      child: Text(
-                        'STORY JOURNAL',
-                        style: TextStyle(
-                          color: AppColors.accent,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ],
-                ),
-                const Text(
-                  'Earlier dialogue, choices, and flashbacks from this scene.',
-                  style: TextStyle(color: AppColors.muted),
-                ),
-                const SizedBox(height: 12),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: _index + 1,
-                    itemBuilder: (_, i) {
-                      final beat = _beats[i];
-                      final selected = _selectedChoices[i];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${beat.memory ? '[MEMORY]  ' : ''}${_speakerName(beat.who)}',
-                              style: const TextStyle(
-                                color: AppColors.accent,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              beat.textFor(widget.avatar),
-                              style: const TextStyle(
-                                color: AppColors.paper,
-                                height: 1.35,
-                              ),
-                            ),
-                            if (selected != null) ...[
-                              const SizedBox(height: 4),
-                              Text(
-                                'YOU: ${selected.label}',
-                                style: const TextStyle(color: AppColors.teal),
-                              ),
-                              Text(
-                                selected.response,
-                                style: const TextStyle(color: AppColors.muted),
-                              ),
-                            ],
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
+    showDialog<void>(context: context, builder: (dialogContext) => Dialog(
+      backgroundColor: AppColors.ink,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 720, maxHeight: 590),
+        child: Padding(padding: const EdgeInsets.all(16), child: Column(children: [
+          Row(children: [
+            const Icon(Icons.menu_book, color: AppColors.accent),
+            const SizedBox(width: 8),
+            const Expanded(child: Text('STORY JOURNAL', style: TextStyle(color: AppColors.accent, fontWeight: FontWeight.w900))),
+            IconButton(onPressed: () => Navigator.pop(dialogContext), icon: const Icon(Icons.close)),
+          ]),
+          const Text('Earlier dialogue, choices, and flashbacks from this scene.', style: TextStyle(color: AppColors.muted)),
+          const SizedBox(height: 12),
+          Expanded(child: ListView.builder(itemCount: _index + 1, itemBuilder: (_, i) {
+            final beat = _beats[i];
+            final selected = _selectedChoices[i];
+            return Padding(padding: const EdgeInsets.only(bottom: 16), child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('${beat.memory ? '[MEMORY]  ' : ''}${beat.chatSender ?? _speakerName(beat.who)}',
+                  style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text(beat.textFor(widget.avatar, photoFaceUp: widget.photoFaceUp), style: const TextStyle(color: AppColors.paper, height: 1.35)),
+                if (selected != null) ...[
+                  const SizedBox(height: 4),
+                  Text('YOU: ${selected.label}', style: const TextStyle(color: AppColors.teal)),
+                  Text(selected.response, style: const TextStyle(color: AppColors.muted)),
+                ],
               ],
-            ),
-          ),
-        ),
+            ));
+          })),
+        ])),
       ),
-    ).then((_) {
+    )).then((_) {
       if (!mounted) return;
-      if (_visibleCharacters < _text.runes.length) _startTyping();
+      if (_visibleCharacters < _text.runes.length) _startTyping(resume: true);
     });
   }
 
@@ -344,331 +415,223 @@ class _StoryScreenState extends State<StoryScreen> {
     final revealed = _visibleCharacters >= runes.length;
     final choice = _selectedChoices[_index];
     final requiresChoice = beat.choices.isNotEmpty && choice == null;
-    final last = _index == _beats.length - 1;
-    final art = _illustration;
-    final leftActive = beat.who == 'p';
-    final rightActive = {'f', 'm', 'l', 'h', 'e', 'c', 'a'}.contains(beat.who);
-    final panelHeight = beat.choices.isNotEmpty ? 252.0 : 176.0;
-    final duration = Duration(
-      milliseconds: GameAudio.instance.reducedMotion ? 0 : 460,
-    );
+    final phone = beat.chatSender != null;
+    var firstMessage = _index;
+    while (phone && firstMessage > 0 && _beats[firstMessage - 1].chatSender != null) {
+      firstMessage--;
+    }
+    final paper = beat.who == 'e';
+    final insert = paper ? 'eli_reflection' : beat.illustration;
+    final candidate = insert == null ? _sceneArt : AssetPaths.card(insert);
+    const cheerfulArt = {'archive_ledger', 'roster_lab', 'admin_queue', 'corridor_bench',
+      'classroom_clipboard', 'plaza_photo', 'folder_handoff'};
+    final sceneName = candidate?.split('/').last.split('.').first;
+    final eligibleArt = _solemn && cheerfulArt.contains(sceneName)
+        ? null : candidate;
+    final fullScene = paper || insert == null || insert == 'eli_library_shelf';
+    final speaking = beat.who != 'n' && !paper;
+    final bodyInk = paper ? const Color(0xFF24313A) : AppColors.paper;
+    final accentInk = paper ? AppColors.uniformTeal : AppColors.seafoam;
+    final panelHeight = beat.choices.isNotEmpty ? (speaking ? 310.0 : 256.0) : (speaking ? 208.0 : (paper ? 196.0 : 166.0));
+    final actor = _characterFor(beat.who);
+    final illustrated = eligibleArt != null && fullScene && !beat.folderCloseUp
+        ? _blocking[sceneName] ?? const <String, double>{}
+        : const <String, double>{};
+    final castBeat = phone || paper ? null : _castBeat(_beats);
+    // An illustration can stage the whole exchange, or the room can stage
+    // live portraits. A photographic insert gets its own narration beat.
+    final standaloneArt = eligibleArt != null && actor == null &&
+        (insert != null || beat.sceneArt != null);
+    final usePortraits = castBeat != null && !standaloneArt &&
+        (eligibleArt == null ||
+            _portraitPositions(_beats, illustrated, castBeat).isNotEmpty);
+    final art = usePortraits ? null : eligibleArt;
+    final portraits = usePortraits
+        ? _portraitPositions(_beats, const {}, castBeat)
+        : const <String, double>{};
+    final speakerX = (portraits[actor] ?? illustrated[actor] ?? .5) * 1280;
+    final bubbleWidth = portraits.isNotEmpty ? 670.0 : beat.choices.isEmpty ? 758.0 : 900.0;
+    final bubbleLeft = portraits.isNotEmpty ? (1280 - bubbleWidth) / 2 : (speakerX - bubbleWidth / 2).clamp(30.0, 1250.0 - bubbleWidth).toDouble();
+    final bubbleBottom = 24.0;
+    final duration = Duration(milliseconds: GameAudio.instance.reducedMotion ? 0 : 460);
 
-    return Stack(
-      children: [
-        AnimatedSwitcher(
-          duration: duration,
-          child: SizedBox.expand(
-            key: ValueKey('${_background}-${beat.memory}'),
-            child: GameBackground(_background),
+    final scene = Stack(children: [
+      AnimatedSwitcher(duration: duration, child: SizedBox.expand(
+        key: ValueKey('${_background}-${beat.memory}'), child: GameBackground(_background))),
+      Container(decoration: const BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0x6B18242B), Color(0x1118242B), Color(0x9A18242B)],
+        stops: [0, .50, 1],
+      ))),
+      // A photo or letter is the focal point of the entire screen. Don't trap
+      // it inside a tiny top-aligned widget with two portraits on top of it.
+      if (fullScene && art != null)
+        Positioned.fill(child: ClipRect(child: Transform.scale(
+          scale: beat.folderCloseUp ? 2.2 : 1,
+          alignment: const Alignment(0, .93),
+          child: Image.asset(art, fit: BoxFit.cover, filterQuality: FilterQuality.none),
+        )))
+      else if (art != null)
+        Positioned(top: 59, bottom: panelHeight + 24, left: 160, right: 160,
+          child: AnimatedSwitcher(duration: duration,
+            child: AspectRatio(key: ValueKey(art), aspectRatio: 1.70, child: Container(
+              padding: const EdgeInsets.fromLTRB(6, 6, 6, 15),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE3D8C2),
+              ),
+              child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Image.asset(art, fit: BoxFit.contain,
+                filterQuality: FilterQuality.none,
+                errorBuilder: (_, __, ___) => const Center(child: Text('MEMORY ARCHIVE'))))),
+            )),
           ),
         ),
-        if (beat.memory) Container(color: const Color(0x2AEA9F79)),
-        Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0x6B14162B), Color(0x11131926), Color(0x9A12142D)],
-              stops: [0, .50, 1],
-            ),
+      for (final character in [...portraits.keys.where((key) => key != actor),
+        if (portraits.containsKey(actor)) actor!])
+        Positioned(
+          key: ValueKey(character),
+          left: portraits[character]! * 1280 - _portraitWidth(character) / 2,
+          height: character == 'cara_dela_cruz' ? 575 : 700,
+          bottom: 0,
+          width: _portraitWidth(character),
+          child: _portrait(character,
+            side: portraits[character]! >= .5 ? StageSide.right : StageSide.left,
+            active: actor == null || character == actor),
+        ),
+      if (phone)
+        Positioned.fill(child: StoryPhone(messages: _beats.sublist(firstMessage, _index + 1),
+          archived: widget.chapter == 8)),
+      Positioned(top: 12, right: 20,
+        child: Material(color: AppColors.glass, borderRadius: BorderRadius.circular(8),
+          child: PopupMenuButton<String>(
+            tooltip: 'Story options',
+            icon: const Icon(Icons.more_horiz, color: AppColors.paper),
+            onSelected: (action) {
+              if (action == 'journal') {
+                _showDialogueLog();
+              } else {
+                _toggleInstantText();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(enabled: false, child: Text('$_heading · $_sceneLocation')),
+              const PopupMenuItem(value: 'journal', child: Text('Story journal')),
+              PopupMenuItem(value: 'speed', child: Text(_instantText ? 'Enable typewriter' : 'Show text instantly')),
+            ],
           ),
         ),
-        // A photo or letter is the focal point of the entire screen. Don't trap
-        // it inside a tiny top-aligned widget with two portraits on top of it.
-        if (art != null)
-          Positioned(
-            top: 59,
-            bottom: panelHeight + 24,
-            left: 160,
-            right: 160,
-            child: AnimatedSwitcher(
-              duration: duration,
-              child: Container(
-                key: ValueKey(art),
-                padding: const EdgeInsets.all(9),
-                decoration: BoxDecoration(
-                  color: const Color(0xDD21182F),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.accent, width: 3),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Colors.black87,
-                      blurRadius: 20,
-                      offset: Offset(5, 7),
-                    ),
-                  ],
-                ),
-                child: Image.asset(
-                  art,
-                  fit: BoxFit.contain,
-                  filterQuality: FilterQuality.none,
-                  errorBuilder: (_, __, ___) =>
-                      const Center(child: Text('MEMORY ARCHIVE')),
-                ),
+      ),
+      if (speaking)
+        Positioned(left: speakerX.clamp(bubbleLeft + 30, bubbleLeft + bubbleWidth - 30) - 12, bottom: bubbleBottom + panelHeight,
+          width: 24, height: 20, child: const CustomPaint(painter: _SpeechTail())),
+      if (!phone) Positioned(bottom: speaking ? bubbleBottom : (paper ? 12 : 0),
+        left: speaking ? bubbleLeft : (paper ? 140 : 0),
+        right: speaking ? null : (paper ? 140 : 0),
+        width: speaking ? bubbleWidth : null, height: panelHeight,
+        child: ClipPath(
+          clipper: const _PixelBubbleEdge(),
+          clipBehavior: speaking ? Clip.hardEdge : Clip.none,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(speaking ? 40 : (paper ? 32 : 112), 16, speaking ? 40 : (paper ? 32 : 112), speaking ? 15 : 9),
+            decoration: BoxDecoration(
+              color: speaking ? _speechGray : (paper ? const Color(0xFAF3EEE5) : null),
+              borderRadius: paper ? BorderRadius.circular(12) : null,
+              gradient: paper || speaking ? null : const LinearGradient(
+                begin: Alignment.topCenter, end: Alignment.bottomCenter,
+                colors: [Color(0x8818242B), Color(0xDB18242B)],
               ),
             ),
-          ),
-        if (art == null) ...[
-          Positioned(
-            left: -8,
-            bottom: 0,
-            height: 600,
-            width: 510,
-            child: _portrait(_playerKey, active: leftActive),
-          ),
-          Positioned(
-            right: -8,
-            bottom: 0,
-            height: 600,
-            width: 510,
-            child: _portrait(_rightKey, active: rightActive),
-          ),
-        ],
-        Positioned(
-          top: 17,
-          left: 34,
-          right: 34,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xE9181A30),
-              border: Border.all(color: AppColors.accent, width: 1.8),
-              borderRadius: BorderRadius.circular(9),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _heading,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.accent,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: .7,
-                    ),
-                  ),
-                ),
-                Text(
-                  beat.memory
-                      ? '✦  MEMORY • BEFORE THE INVESTIGATION'
-                      : (beat.who == 'e' ? '✉  LETTER' : '✦  PRESENT DAY'),
-                  style: const TextStyle(
-                    color: AppColors.teal,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(width: 22),
-                TextButton.icon(
-                  onPressed: _showDialogueLog,
-                  icon: const Icon(Icons.menu_book_outlined, size: 18),
-                  label: const Text('LOG'),
-                ),
-                const SizedBox(width: 9),
-                TextButton(
-                  onPressed: _toggleInstantText,
-                  child: Text(_instantText ? 'TYPEWRITER' : 'INSTANT TEXT'),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  '${_index + 1} / ${_beats.length}',
-                  style: monoStyle(size: 12),
-                ),
-              ],
-            ),
-          ),
-        ),
-        if (art == null)
-          Positioned(
-            top: 67,
-            left: 405,
-            right: 405,
-            child: AnimatedSwitcher(
-              duration: duration,
-              child: Container(
-                key: ValueKey('${_sceneLocation}-${beat.memory}'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xDC1A1B33),
-                  border: Border.all(color: AppColors.lavender),
-                  borderRadius: BorderRadius.circular(7),
-                ),
-                child: Text(
-                  _sceneLocation,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: AppColors.paper,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    letterSpacing: 0.5,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        // Portraits meet the bottom edge behind this centered dialogue surface.
-        Positioned(
-          bottom: 14,
-          left: 182,
-          right: 182,
-          height: panelHeight,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(22, 9, 18, 7),
-            decoration: BoxDecoration(
-              color: const Color(0xF41A1B33),
-              border: Border.all(color: AppColors.accent, width: 2),
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.black,
-                  blurRadius: 0,
-                  offset: Offset(6, 7),
-                ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent,
-                        borderRadius: BorderRadius.circular(5),
-                        border: Border.all(color: AppColors.paper),
-                      ),
-                      child: Text(
-                        _speakerName(beat.who),
-                        style: const TextStyle(
-                          color: AppColors.ink,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 18,
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      beat.memory
-                          ? 'FROM THE MEMORY ARCHIVE'
-                          : 'THE RECORDS WE LEAVE BEHIND',
-                      style: const TextStyle(
-                        color: AppColors.muted,
-                        fontSize: 13,
-                        letterSpacing: .6,
-                      ),
-                    ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(beat.who == 'n' ? _sceneLocation : _speakerName(beat.who), style: TextStyle(
+                color: accentInk, fontSize: 20,
+              )),
+              const SizedBox(height: 6),
+              Expanded(child: SingleChildScrollView(
+                controller: _dialogueScroll,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(visibleText, style: TextStyle(color: bodyInk, fontSize: speaking ? 25 : 19, height: 1.3,
+                    fontWeight: FontWeight.w400)),
+                  if (revealed && beat.choices.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    if (choice == null)
+                      for (final option in beat.choices)
+                        Padding(padding: const EdgeInsets.only(bottom: 7),
+                          child: SizedBox(width: double.infinity, height: 39,
+                            child: OutlinedButton(onPressed: () => _choose(option),
+                              child: Align(alignment: Alignment.centerLeft,
+                                child: Text('▸ ${option.label}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)))))),
+                    if (choice != null) ...[
+                      Text('YOUR CHOICE: ${choice.label}', style: const TextStyle(color: AppColors.teal, fontWeight: FontWeight.w800, fontSize: 16)),
+                      Text(choice.response, style: const TextStyle(color: AppColors.paper, fontSize: 17)),
+                    ],
                   ],
-                ),
-                const SizedBox(height: 6),
-                Expanded(
-                  child: SingleChildScrollView(
-                    controller: _dialogueScroll,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          visibleText,
-                          style: const TextStyle(
-                            color: AppColors.paper,
-                            fontSize: 19,
-                            height: 1.3,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                        if (revealed && beat.choices.isNotEmpty) ...[
-                          const SizedBox(height: 10),
-                          if (choice == null)
-                            for (final option in beat.choices)
-                              Padding(
-                                padding: const EdgeInsets.only(bottom: 7),
-                                child: SizedBox(
-                                  width: double.infinity,
-                                  height: 39,
-                                  child: OutlinedButton(
-                                    onPressed: () => _choose(option),
-                                    child: Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: Text(
-                                        '▸ ${option.label}',
-                                        style: const TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                          if (choice != null) ...[
-                            Text(
-                              'YOUR CHOICE: ${choice.label}',
-                              style: const TextStyle(
-                                color: AppColors.teal,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 16,
-                              ),
-                            ),
-                            Text(
-                              choice.response,
-                              style: const TextStyle(
-                                color: AppColors.paper,
-                                fontSize: 17,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
+                ]),
+              )),
+              if (!requiresChoice || !revealed)
                 Align(
                   alignment: Alignment.centerRight,
-                  child: SizedBox(
-                    height: 32,
-                    child: TextButton.icon(
-                      onPressed: requiresChoice && revealed ? null : _next,
-                      icon: Icon(
-                        revealed ? Icons.arrow_forward_ios : Icons.fast_forward,
-                        color: requiresChoice && revealed
-                            ? AppColors.muted
-                            : AppColors.accent,
-                        size: 16,
-                      ),
-                      label: Text(
-                        !revealed
-                            ? 'SHOW TEXT'
-                            : last
-                            ? (widget.chapter == 20 && !widget.recap
-                                  ? 'VIEW EPILOGUE'
-                                  : 'CONTINUE')
-                            : requiresChoice
-                            ? 'CHOOSE A RESPONSE'
-                            : 'NEXT  ▶',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                          color: requiresChoice && revealed
-                              ? AppColors.muted
-                              : AppColors.accent,
-                        ),
-                      ),
-                    ),
+                  child: Text(
+                    revealed ? 'TAP TO CONTINUE' : 'TAP TO REVEAL',
+                    style: TextStyle(fontSize: 13, color: accentInk),
                   ),
                 ),
-              ],
-            ),
+            ]),
           ),
         ),
-      ],
+      ),
+    ]);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: requiresChoice && revealed ? null : _next,
+      child: scene,
     );
   }
+}
+
+const _speechGray = Color(0xD6333639);
+
+class _PixelBubbleEdge extends CustomClipper<Path> {
+  const _PixelBubbleEdge();
+
+  @override
+  Path getClip(Size size) {
+    final w = size.width;
+    final h = size.height;
+    return Path()
+      ..addPolygon([
+        const Offset(18, 0), Offset(w - 18, 0),
+        Offset(w - 18, 6), Offset(w - 6, 6),
+        Offset(w - 6, 18), Offset(w, 18),
+        Offset(w, h - 18), Offset(w - 6, h - 18),
+        Offset(w - 6, h - 6), Offset(w - 18, h - 6),
+        Offset(w - 18, h), Offset(18, h),
+        Offset(18, h - 6), Offset(6, h - 6),
+        Offset(6, h - 18), Offset(0, h - 18),
+        const Offset(0, 18), const Offset(6, 18),
+        const Offset(6, 6), const Offset(18, 6),
+      ], true);
+  }
+
+  @override
+  bool shouldReclip(_PixelBubbleEdge oldClipper) => false;
+}
+
+class _SpeechTail extends CustomPainter {
+  const _SpeechTail();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = size.width / 2;
+    final path = Path()..addPolygon([
+      Offset(x - 3, 0), Offset(x + 3, 0),
+      Offset(x + 3, 7), Offset(x + 7, 7),
+      Offset(x + 7, 14), Offset(size.width, 14),
+      Offset(size.width, size.height), Offset(0, size.height),
+      const Offset(0, 14), Offset(x - 7, 14),
+      Offset(x - 7, 7), Offset(x - 3, 7),
+    ], true);
+    canvas.drawPath(path, Paint()..color = _speechGray..isAntiAlias = false);
+  }
+
+  @override
+  bool shouldRepaint(_SpeechTail oldDelegate) => false;
 }

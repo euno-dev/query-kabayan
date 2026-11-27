@@ -12,7 +12,7 @@ digraph OfflineArchitecture {
   }
   subgraph cluster_sqlite {
     label="Embedded SQLite on the same device"; color="#227D76"; fontcolor="#227D76"; style="rounded";
-    practice [label="practice.sqlite\n7 fictional tables\nREAD-ONLY",fillcolor="#D9F4EE",color="#227D76"];
+    practice [label="practice.sqlite\n8 related practice tables\nREAD-ONLY",fillcolor="#D9F4EE",color="#227D76"];
     content [label="content.sqlite\n5 chapters | 20 lessons\n20 missions and answers\nREAD-ONLY",fillcolor="#D9F4EE",color="#227D76"];
     progress [label="progress.sqlite\nPlayer, attempts, scores\nWRITABLE LOCAL SAVE",fillcolor="#D9F4EE",color="#227D76"];
   }

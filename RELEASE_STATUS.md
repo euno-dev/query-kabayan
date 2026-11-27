@@ -1,3 +1,13 @@
+# Curriculum and interface revision
+
+The offline campaign now uses the assignments in [the mission guide](docs/20_MISSION_CAMPAIGN.md). The content database is rebuilt from the seed scripts, ending with `database/10_offline_curriculum.sql`. Installations copy the revised content database on launch and retain the separate player progress database.
+
+The landscape game uses Silkscreen, translucent controls, illustrated story scenes and an in-scene SQL editor. The app handles foreground and background audio transitions. The Flutter capture run checked the SQL draft through rotation and simulated keyboard insets. The package verifier runs every solution and lesson example against the bundled practice data.
+
+Native release verification is pending. The Android build lacked the Gradle Kotlin DSL plugin. The Windows audio plugin failed to fetch NuGet during CMake configuration. Keyboard behavior, audio interruption and offline launch on a physical device still need a native run.
+
+## Earlier release notes
+
 # Release / implementation status (2026-11-20)
 
 ## Implemented in source

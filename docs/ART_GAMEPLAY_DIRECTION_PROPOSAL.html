@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Query, Kabayan! — Art and gameplay proposal</title>
+<style>
+:root{
+color-scheme:light;
+--paper:#f3eee5;
+--ink:#24313a;
+--quiet:#526168;
+--line:#d4c9b9;
+--clay:#965d5a;
+--sage:#75877b;
+--steel:#8094a2;
+--lamp:#cea77d}
+*{
+box-sizing:border-box}
+body{
+margin:0;
+background:var(--paper);
+color:var(--ink);
+font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{
+max-width:1320px;
+margin:auto;
+padding:42px 32px 80px}
+header{
+border-bottom:1px solid var(--line);
+padding-bottom:25px}
+h1{
+font:600 clamp(34px,6vw,72px)/1.02 Georgia,serif;
+margin:6px 0 14px}
+h2{
+font-size:30px;
+line-height:1.2;
+margin-top:55px}
+h3{
+margin:18px 0 4px}
+p{
+max-width:85ch;
+margin:6px 0 14px}
+nav{
+display:flex;
+gap:16px;
+flex-wrap:wrap;
+margin-top:18px}
+a{
+color:#465e56;
+text-underline-offset:3px}
+.subtle,figcaption{
+font-size:14px;
+color:var(--quiet)}
+.compare{
+display:grid;
+grid-template-columns:minmax(0,1fr) minmax(240px,.44fr);
+gap:16px;
+align-items:end;
+margin:14px 0 24px}
+figure{
+margin:0;
+min-width:0}
+figcaption{
+margin:5px 0}
+.scene{
+isolation:isolate;
+position:relative;
+display:flex;
+align-items:end;
+min-height:260px;
+aspect-ratio:16/9;
+overflow:hidden;
+background:#392f28 var(--bg) center center/cover no-repeat;
+image-rendering:pixelated;
+border-radius:8px}
+.lab{
+--bg:url("../flutter_app/assets/art/backgrounds/bg_davsu_computer_lab_day.png")}
+.library{
+--bg:url("../flutter_app/assets/art/backgrounds/bg_davsu_library_day.png")}
+.rain{
+--bg:url("../flutter_app/assets/art/backgrounds/bg_davsu_rainy_courtyard.png")}
+.scene::before{
+content:"";
+position:absolute;
+inset:0;
+background:linear-gradient(transparent 15%,#18242b59 100%);
+z-index:-1}
+.actor{
+position:absolute;
+bottom:8%;
+height:83%;
+width:43%;
+object-fit:contain;
+object-position:bottom;
+z-index:-1}
+.left{
+left:3%}
+.right{
+right:3%}
+.listening{
+filter:brightness(.69)}
+.speech{
+width:100%;
+padding:34px 7% 18px;
+color:#fff;
+line-height:1.35;
+background:linear-gradient(transparent,#18242bdf 30%,#18242bf0);
+display:grid;
+gap:5px;
+grid-template-columns:1fr auto;
+align-items:end;
+min-width:0}
+.speech strong,.speech span{
+grid-column:1}
+.speech strong{
+color:#f4d7b7;
+font-size:.79em}
+.speech b{
+grid-column:2;
+grid-row:1/3;
+font-weight:500;
+font-size:.76em}
+.b .speech,.letter .speech{
+background:#f3eee5ec;
+color:var(--ink);
+margin:0 7% 5%;
+border-radius:10px;
+padding:13px 16px;
+border:1px solid #bfa98c}
+.b .speech strong,.letter .speech strong{
+color:#774944}
+.letter .speech{
+margin:0 auto 10%;
+width:74%;
+background:#f3eee5f5}
+.letter .speech span{
+font-family:Georgia,serif}
+.phone{
+aspect-ratio:9/13;
+min-height:265px;
+max-height:420px}
+.phone .actor{
+height:59%;
+width:53%;
+bottom:25%}
+.phone .left{
+left:-1%}
+.phone .right{
+right:-1%}
+.phone .speech{
+font-size:15px}
+.phone.letter .speech{
+width:93%;
+margin-bottom:6%}
+.a.emotional .speech{
+padding-top:50px}
+.b.emotional .speech{
+margin-bottom:9%}
+.current .speech{
+width:82%;
+margin:0 9% 3%;
+border:2px solid #f3c978;
+background:#19182af5;
+border-radius:8px;
+padding:11px 14px}
+.hud,.location{
+position:absolute;
+left:4%;
+top:4%;
+right:4%;
+display:flex;
+gap:12px;
+background:#21182ff0;
+border:1px solid #f3c978;
+color:#fff;
+padding:7px 12px;
+font:11px/1.3 Consolas,monospace}
+.location{
+top:16%;
+right:auto}
+.overlay{
+position:absolute;
+right:3%;
+top:4%;
+padding:5px 9px;
+color:white;
+background:#18242bd9;
+border-radius:5px;
+font-size:12px}
+.cast{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:14px}
+.cast figure{
+padding:12px;
+background:#e8dfd1;
+border-radius:8px}
+.cast img{
+display:block;
+width:100%;
+height:185px;
+object-fit:contain;
+image-rendering:pixelated}
+.logo{
+font:600 38px/1.1 Georgia,serif}
+.swatches{
+display:flex;
+flex-wrap:wrap;
+gap:7px;
+margin:12px 0}
+.swatches span{
+background:var(--color);
+padding:10px 12px;
+border:1px solid var(--line);
+border-radius:4px;
+font-size:13px}
+.light{
+color:#fff}
+code,pre,.mono{
+font-family:"IBM Plex Mono",Consolas,monospace}
+pre{
+margin:0;
+white-space:pre-wrap;
+overflow-wrap:anywhere}
+.framed{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px}
+.workscene{
+align-items:center;
+justify-content:center;
+padding:4%;
+min-height:360px}
+.workscene .shell{
+z-index:1;
+width:78%;
+background:#202b30;
+color:#fff;
+border:9px solid #322f2c;
+border-bottom-width:17px;
+border-radius:10px;
+box-shadow:0 12px 0 -7px #161614,0 14px 24px #191817a0;
+overflow:hidden}
+.workscene.library .shell{
+transform:rotate(-1deg);
+border-color:#73614a}
+.workscene.lab .shell{
+border-color:#444c48}
+.shell header{
+padding:8px 12px;
+background:#e9dfcf;
+color:#24313a;
+border:0;
+font-weight:600}
+.shell p{
+padding:0 12px;
+font-size:.83em;
+margin-top:8px}
+.workpad{
+display:grid;
+grid-template-columns:1fr 34%;
+gap:1px;
+background:#5b6663;
+margin:0 12px 8px}
+.editor,.schema{
+background:#172328;
+color:#e8f1ef;
+padding:8px;
+font-size:.79em;
+line-height:1.5}
+.editor{
+min-height:90px}
+.schema{
+color:#d2dfd6}
+.actions{
+display:flex;
+gap:5px;
+flex-wrap:wrap;
+margin:0 12px 8px}
+.actions span,.actions button{
+color:inherit;
+background:#35464e;
+border:0;
+border-radius:3px;
+padding:4px 8px;
+font:inherit;
+font-size:.75em}
+.actions .run{
+background:#f0d3ae;
+color:#222c31;
+font-weight:700}
+.result{
+margin:0 12px 10px;
+padding:5px 8px;
+background:#f3eee5;
+color:#233039;
+font-size:.74em}
+.keeb{
+width:100%;
+padding:5px 6px;
+background:#d6d4d7;
+display:grid;
+gap:4px;
+z-index:1}
+.keyrow{
+display:flex;
+gap:4px;
+justify-content:center}
+.keyrow span{
+background:#fbfafb;
+padding:2px 5px;
+min-width:0;
+flex:1;
+font:12px/1.5 system-ui;
+text-align:center;
+border-radius:3px;
+color:#272b30;
+box-shadow:0 1px 1px #8d8990}
+.mobile-work{
+display:flex;
+flex-direction:column;
+align-items:stretch;
+justify-content:end;
+padding:0;
+min-height:280px}
+.mobile-work .shell{
+width:auto;
+border-width:0;
+border-radius:0;
+transform:none!important;
+background:#202b30f5}
+.mobile-work .workpad{
+grid-template-columns:1fr}
+.mobile-work .editor{
+min-height:42px}
+.mobile-work.portrait{
+aspect-ratio:9/16;
+max-width:390px;
+min-height:500px}
+.mobile-work.portrait .editor{
+min-height:69px}
+.learn{
+padding:16px;
+background:#e6dbc9;
+border-radius:8px;
+margin-top:15px;
+max-width:730px}
+.scroll{
+overflow:auto}
+.learn pre{
+padding:8px;
+background:#24313a;
+color:#fff}
+table{
+width:100%;
+border-collapse:collapse;
+margin:14px 0 22px;
+text-align:left}
+th,td{
+padding:8px 10px;
+border-bottom:1px solid var(--line);
+vertical-align:top}
+th{
+background:#e8dfd1;
+font-size:.88em}
+td{
+font-size:.87em}
+details{
+padding:9px 0;
+border-bottom:1px solid var(--line)}
+summary{
+cursor:pointer;
+font-weight:650}
+li{
+margin-bottom:5px}
+@media(max-width:740px){
+main{
+padding:22px 14px 45px}
+.compare,.framed{
+grid-template-columns:1fr}
+.phone{
+width:min(100%,340px)}
+.scene:not(.phone){
+min-height:220px}
+.workscene .shell{
+width:94%}
+.cast img{
+height:120px}
+.hud{
+font-size:8px;
+gap:5px}
+.mobile-work.portrait{
+min-height:475px}
+}
+.capture{
+width:100%;
+display:block;
+aspect-ratio:auto;
+border:1px solid var(--line);
+border-radius:6px;
+background:#101327}
+.capture[src$="/portrait.jpg"]{
+max-height:320px;
+object-fit:contain}
+.framed figure{
+margin-bottom:6px}
+.framed .mobile-work.landscape{
+max-width:725px}
+.a .speech{
+background:linear-gradient(transparent,#18242be0 32%,#18242bf0)}
+.b .speech{
+font-family:"Source Sans 3",system-ui,sans-serif}
+section{
+scroll-margin-top:1rem}
+th{
+min-width:80px}
+.scroll table td:first-child{
+font-weight:650}
+.mobile-work .shell, .mobile-work .keeb{
+flex: none;
+}
+.mobile-work.landscape{
+aspect-ratio: auto;
+min-height: 340px;
+padding-top: 58px;
+}
+.scene .speech span{
+font-size: clamp(16px, 1.6vw, 21px);
+}
+.phone .speech span{
+font-size: 16px;
+}
+@media (max-width: 740px){
+.mobile-work.landscape{
+min-height: 340px;
+}
+.mobile-work .shell{
+border-bottom-width: 0;
+}
+}
+</style>
+</head>
+<body><main>
+<header><p class="subtle">Query, Kabayan! · Design discussion · 24 November 2026</p>
+<h1>Life at DAVSU</h1>
+<p>Visual direction and curriculum proposal for the standalone Android and Windows game.</p>
+<nav aria-label="Contents"><a href="#audit">Baseline</a><a href="#dialogue">Dialogue</a><a href="#workstations">Workstations</a><a href="#curriculum">Curriculum</a><a href="#mobile">Mobile reliability</a><a href="#decisions">Decisions</a></nav></header>
+<section id="audit"><h2>1. What I inspected</h2>
+<p>The supplied folder is an extracted offline project with no Git branch or commit metadata. All 283 archived files matched the supplied corrected ZIP byte for byte. Android and Windows shells are generated by the build workflow. The source combines outlined, shadowed panels with Roboto display text and system monospace. The current story renderer places two actors on many beats and dims the inactive character to 65%. The art manifest has no dialogue-box or nameplate asset configured.</p>
+<p><a href="../flutter_app/lib/main.dart#L45">Game stages and routing</a> · <a href="../flutter_app/lib/theme.dart#L1">Theme</a> · <a href="../flutter_app/lib/widgets/pixel_ui.dart#L7">Shared panels and buttons</a> · <a href="../flutter_app/lib/widgets/staged_portrait.dart#L45">Portrait renderer</a> · <a href="../art/asset_manifest.json#L93">Art manifest</a> · <a href="../.github/workflows/offline-releases.yml#L1">Build workflow</a></p>
+<div class="scroll"><table><thead><tr><th scope="col">Screen</th><th scope="col">Observed</th><th scope="col">Proposed label treatment</th><th scope="col">Source</th></tr>
+</thead><tbody><tr><td>Home</td><td>Sunset campus and happy Gabo/Jodi, wordmark, tagline, start/continue, how to play, settings, credits and local status.</td><td>Keep title, start/continue and error/retry. Place how to play and credits in the menu. Keep status contextual. Remove decorative DAVSU badge.</td><td><a href="../flutter_app/lib/screens/home_screen.dart#L75">home_screen.dart</a></td></tr>
+<tr><td>Setup</td><td>Campus art, two avatar cards, descriptions, selected text and confirm.</td><td>Keep names, confirm, brief character descriptions and accessible selection. Remove repeated tap instructions. Keep saving/error states.</td><td><a href="../flutter_app/lib/screens/setup_screen.dart#L48">setup_screen.dart</a></td></tr>
+<tr><td>Story</td><td>Chapter and present/memory/letter metadata, journal, typewriter, count, location, nameplate and tagline over two staged portraits.</td><td>Show location at entry. Move chapter, memory context and beat count to journal. Move typewriter to settings. Keep speaker name, choices and Continue. Remove tagline from speech.</td><td><a href="../flutter_app/lib/screens/story_screen.dart#L277">story_screen.dart</a></td></tr>
+<tr><td>Mission</td><td>One lab background for every mission. Mentor, large objective panel, duplicate investigation/schema controls, lesson, hint limits, attempt hearts and score rule.</td><td>Keep one objective and one Run. Use one Schema entry, a Learn/Hint row and a Case File menu. Retain actionable attempts and hint costs beside the relevant actions. Put mentor context in briefing.</td><td><a href="../flutter_app/lib/screens/mission_screen.dart#L281">mission_screen.dart</a></td></tr>
+<tr><td>Results</td><td>Result table, row count, validation, raw SQLite detail, evidence, score and continue in editor column.</td><td>Show feedback and rows together. Keep errors, totals, truncation and Continue when available. Prefer learner-readable error detail and terminal diagnostics separation.</td><td><a href="../flutter_app/lib/screens/mission_screen.dart#L462">mission_screen.dart</a></td></tr>
+<tr><td>Completion</td><td>Memorial, friends photo, quotations, total score, mission scores and return action.</td><td>Keep memorial, story, score and return. Put per-mission scores behind one action and simplify decorative score headings.</td><td><a href="../flutter_app/lib/screens/complete_screen.dart#L76">complete_screen.dart</a></td></tr>
+<tr><td>Popups and phone</td><td>Journal, settings, case file, schema and Android edit dialog. Portrait viewport shows rotate prompt and disposes the mounted stage.</td><td>Retain labeled menu items, Close, focus, selection and error states. Use a responsive overlay for help and schema. Type in scene and keep the active stage mounted.</td><td><a href="../flutter_app/lib/widgets/game_settings.dart#L8">game_settings.dart</a> · <a href="../flutter_app/lib/screens/mission_screen.dart#L358">mission_screen.dart</a> · <a href="../flutter_app/lib/widgets/game_viewport.dart#L13">game_viewport.dart</a></td></tr>
+</tbody></table>
+</div>
+<p>SQLite package verifier passed nine checks, including all 20 canonical queries, read-only practice data, local save reopen, 61 art files and eight audio references. The relationship verifier confirmed both foreign keys and zero orphan records. SQLite result grading compares columns, row multisets and ordering where required. The bundled game uses local content, practice and progress databases.</p>
+<p><a href="../tools/verify_offline_package.py#L1">Package verifier</a> · <a href="../tools/verify_student_registry_relationship.py#L1">Registry verifier</a> · <a href="../flutter_app/lib/api_service.dart#L38">Grading and execution</a></p>
+<p>Eleven existing Flutter tests passed in an isolated SDK/project copy using the Windows system SQLite hook for the test harness. The packaged SQLite files were checked separately by the verifier. Static analysis reported two unused-import warnings and 11 lint notices. During screen capture, Flutter flagged the Learn expansion tile’s ink and background feedback as potentially hidden. This known diagnostic was filtered in the temporary capture harness after recording it.</p>
+<p>In the widget harness, a landscape → portrait → landscape resize replaced the active mission subtree and reset a typed draft to the starter query. The captures below use current Flutter widgets, bundled art and representative fixture data with simulated viewport sizes. Android activity, native keyboard and audio behavior still require device runs.</p>
+<p>The Android debug build stopped when the Gradle wrapper’s network connection was denied. ADB could not start its daemon. The Windows debug build stopped at the audioplayers NuGet step after an initial MSBuild FileTracker access error was bypassed in the temporary copy. Android and Windows native behavior is still unverified.</p>
+<details><summary>Audit commands and results</summary><ul><li><code>python tools/verify_offline_package.py</code> · 9 checks passed.</li><li><code>python tools/verify_student_registry_relationship.py</code> · passed.</li><li><code>flutter test --no-pub</code> · 11 tests passed with the temporary SQLite hook. A separate widget capture test reproduced draft loss.</li><li><code>dart analyze lib</code> · 2 warnings and 11 lint notices.</li><li><code>flutter doctor -v</code>, <code>adb devices -l</code>, <code>flutter build apk --debug --no-pub</code> and <code>flutter build windows --debug --no-pub</code> · native limits above.</li></ul></details>
+<div class="framed"><figure><img class="capture" src="design-baseline/title.jpg" alt="Current title · Flutter widget capture"><figcaption>Current title · Flutter widget capture</figcaption></figure>
+<figure><img class="capture" src="design-baseline/setup.jpg" alt="Current avatar setup · Flutter widget capture"><figcaption>Current avatar setup · Flutter widget capture</figcaption></figure>
+<figure><img class="capture" src="design-baseline/story-desktop.jpg" alt="Current story · 1280 × 720"><figcaption>Current story · 1280 × 720</figcaption></figure>
+<figure><img class="capture" src="design-baseline/story-phone-landscape.jpg" alt="Current story · 844 × 390 phone-size landscape viewport"><figcaption>Current story · 844 × 390 phone-size landscape viewport</figcaption></figure>
+<figure><img class="capture" src="design-baseline/mission-desktop.jpg" alt="Current mission · 1280 × 720"><figcaption>Current mission · 1280 × 720</figcaption></figure>
+<figure><img class="capture" src="design-baseline/mission-small-window.jpg" alt="Current mission · 960 × 540 desktop window"><figcaption>Current mission · 960 × 540 desktop window</figcaption></figure>
+<figure><img class="capture" src="design-baseline/portrait.jpg" alt="Current 390 × 844 portrait viewport · rotate prompt"><figcaption>Current 390 × 844 portrait viewport · rotate prompt</figcaption></figure>
+<figure><img class="capture" src="design-baseline/completion.jpg" alt="Current completion · Flutter widget capture"><figcaption>Current completion · Flutter widget capture</figcaption></figure>
+</div>
+</section>
+<section id="dialogue"><h2>2. Three candidate directions</h2>
+<p>All illustrated mockups use the project's DAVSU backgrounds and character sprites. Sample dialogue is provisional. The phone images show layout and scale for review.</p>
+<h3>A. Cinematic subtitle band</h3>
+<p>Charcoal fades to 88% at the text baseline. Warm ivory copy and a small lamplight speaker name. IBM Plex Sans 21 px desktop / 17 px phone concept. Lowest visual density.</p>
+<div class="compare"><figure><div class="scene a library  "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Desktop · Ordinary dialogue</figcaption></figure>
+<figure><div class="scene a library phone "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Phone · Ordinary dialogue</figcaption></figure>
+</div><div class="compare"><figure><div class="scene a rain  "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli</strong><span>May mga bagay na hindi mo makikita sa ledger.</span><b>Continue →</b></div></div><figcaption>Desktop · Emotional dialogue</figcaption></figure>
+<figure><div class="scene a rain phone "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli</strong><span>May mga bagay na hindi mo makikita sa ledger.</span><b>Continue →</b></div></div><figcaption>Phone · Emotional dialogue</figcaption></figure>
+</div><h3>B. Soft storybook panel</h3>
+<p>Warm ivory at 93% with a muted burgundy speaker label and soft edge. Source Sans 3 21 px desktop / 17 px phone concept, with IBM Plex Mono for SQL. The panel gives the clearest separation over a bright scene.</p>
+<div class="compare"><figure><div class="scene b library  "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Desktop · Ordinary dialogue</figcaption></figure>
+<figure><div class="scene b library phone "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Phone · Ordinary dialogue</figcaption></figure>
+</div><div class="compare"><figure><div class="scene b rain  "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli</strong><span>May mga bagay na hindi mo makikita sa ledger.</span><b>Continue →</b></div></div><figcaption>Desktop · Emotional dialogue</figcaption></figure>
+<figure><div class="scene b rain phone "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli</strong><span>May mga bagay na hindi mo makikita sa ledger.</span><b>Continue →</b></div></div><figcaption>Phone · Emotional dialogue</figcaption></figure>
+</div><h3>C. Adaptive scene-first hybrid</h3>
+<p>Charcoal scrim at 88% under everyday speech. Warm paper at 96% for letters or evidence, with subtle steel and lamplight accents. IBM Plex Sans and IBM Plex Mono, with serif for the letter sample.</p>
+<div class="compare"><figure><div class="scene c library  "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Desktop · Ordinary dialogue</figcaption></figure>
+<figure><div class="scene c library phone "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Phone · Ordinary dialogue</figcaption></figure>
+</div><div class="compare"><figure><div class="scene letter rain  "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli · Letter</strong><span>Kung dumating ka rito, sana ipagpatuloy mo ang nasimulan natin.</span><b>Fold letter →</b></div></div><figcaption>Desktop · Emotional letter</figcaption></figure>
+<figure><div class="scene letter rain phone "><img class="actor left listening" src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli · Letter</strong><span>Kung dumating ka rito, sana ipagpatuloy mo ang nasimulan natin.</span><b>Fold letter →</b></div></div><figcaption>Phone · Emotional letter</figcaption></figure>
+</div>
+<h2>3. Recommendation</h2>
+<p>Choose C. Everyday dialogue leaves the window light, shelves and character acting visible. The occasional paper surface gives evidence and letters a different reading rhythm. Pilot one Gabo expression beside Eli, one ordinary exchange, one letter and both workstation scenes before changing the full game.</p>
+<div class="swatches" aria-label="Proposed palette"><span class="" style="--color:#f3eee5">Ivory #F3EEE5</span><span class="light" style="--color:#24313a">Ink #24313A</span><span class="light" style="--color:#18242b">Charcoal #18242B</span><span class="light" style="--color:#965d5a">Burgundy #965D5A</span><span class="" style="--color:#75877b">Sage #75877B</span><span class="" style="--color:#8094a2">Steel #8094A2</span><span class="" style="--color:#cea77d">Lamplight #CEA77D</span></div>
+<p class="logo">Query, Kabayan!</p>
+<p style="font-size:21px">Sandali. Nasa ledger ang hinahanap natin.</p>
+<p class="mono" style="font-size:16px">SELECT title FROM book_cart;</p>
+<p class="subtle">Proposed body and SQL faces are IBM Plex Sans and IBM Plex Mono. The board uses local fallbacks when those faces are absent. Bundle fonts and licenses in the game after approval. Test dialogue at actual phone size and against both the library windows and rainy scenes.</p>
+<p>Use <em>Until Then</em> as an atmosphere reference for Filipino everyday spaces and environmental pacing. The brief also proposes <em>A Space for the Unbound</em> for school-life pacing, <em>Coffee Talk</em> for dialogue readability, and <em>Eastward</em> for light and depth. Develop the compositions and interface around our own DAVSU art.</p>
+<h2>4. Dialogue choices and portrait staging</h2>
+<p>Keep one speaker name above the line. Show location on entry and keep it in the journal. Use a consistent eyeline, shoulder crop and apparent pixel scale. Keep Gabo's bandana and earring and Jodi's clip, pins, ribbon and charm on their original sides. The facing drafts below use actor placement, expression and active-speaker lighting. Arrows show the requested gaze direction. The pilot will need separate inward-facing variants where existing portraits do not fit.</p>
+<div class="compare"><figure><div class="scene  library  "><img class="actor left " src="../flutter_app/assets/art/staged/gabo_talking.png" alt="gabo"><img class="actor right listening" src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Gabo</strong><span>Sandali. Nasa lumang ledger pa ang petsang hinahanap natin.</span><b>Continue →</b></div></div><figcaption>Gabo speaks · Gabo → ← Eli</figcaption></figure>
+<figure><div class="scene  library phone "><img class="actor left listening" src="../flutter_app/assets/art/staged/jodi_thinking.png" alt="jodi"><img class="actor right " src="../flutter_app/assets/art/staged/eli_neutral.png" alt="eli"><span class="overlay" aria-label="Story menu">☰</span><div class="speech"><strong>Eli</strong><span>Tingnan natin ang petsa.</span><b>Continue →</b></div></div><figcaption>Eli speaks · Jodi → ← Eli</figcaption></figure>
+</div>
+<div class="cast"><figure><img src="../flutter_app/assets/art/staged/eli_neutral.png" alt="Eli · 1199 × 1304"><figcaption>Eli · 1199 × 1304 staged source</figcaption></figure>
+<figure><img src="../flutter_app/assets/art/staged/gabo_neutral.png" alt="Gabo · 282 × 393"><figcaption>Gabo · 282 × 393 staged source</figcaption></figure>
+<figure><img src="../flutter_app/assets/art/staged/jodi_neutral.png" alt="Jodi · 286 × 391"><figcaption>Jodi · 286 × 391 staged source</figcaption></figure>
+</div>
+<p>Eli’s staged source is roughly 4.2× the width of the leads’ staged sources. Original Gabo and Jodi neutral canvases are both 320 × 448. Match silhouette, facial modeling, shadow clusters, expression registration and visible pixel scale at the same in-game head height. Compare neutral, happy, worried, thinking, talking and surprised before bulk approval.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Scene type</th><th scope="col">Staging</th></tr>
+</thead><tbody><tr><td>One speaker</td><td>Place one subject off-center with clear eyeline and leave room for the setting.</td></tr>
+<tr><td>Two speakers</td><td>Stage both inward. Raise contrast on the active speaker with a gentle response fade.</td></tr>
+<tr><td>Three speakers</td><td>Place two foreground actors and a smaller third actor in depth. Keep every turn identifiable.</td></tr>
+<tr><td>Group artwork</td><td>Give the existing photograph or group illustration a full scene with one subtitle line.</td></tr>
+<tr><td>Letter or memory</td><td>Place letter on warm paper or use the scene image with short contextual entry text.</td></tr>
+<tr><td>Emotional close-up</td><td>Give the important expression more screen space. Allow deliberate pauses with reduced-motion support.</td></tr>
+</tbody></table>
+</div></section>
+<section id="workstations"><h2>5. SQL mission mockups</h2>
+<div class="framed"><figure><div class="scene workscene library "><div class="shell"><header>Library records desk</header><p>Find the year in the archived ledger.</p>
+<div class="workpad"><pre class="editor">SELECT first_name,
+       school_year
+FROM archived_student_records
+▌</pre><div class="schema mono">archived_student_records<br>archive_id · PK<br>registry_id · FK<br>school_year</div></div><div class="actions"><span class="run">Run query</span><span>Learn</span><span>Hint</span><span>Schema</span></div><div class="result">Records printout · first_name | school_year</div></div></div><figcaption>Library · warm monitor frame and paper records output</figcaption></figure>
+<figure><div class="scene workscene lab "><div class="shell"><header>Lab terminal</header><p>Compare support requests by type.</p>
+<div class="workpad"><pre class="editor">SELECT request_type,
+       COUNT(*) AS total
+FROM support_requests
+▌</pre><div class="schema mono">support_requests<br>request_id · PK<br>archive_id · FK<br>request_type</div></div><div class="actions"><span class="run">Run query</span><span>Learn</span><span>Hint</span><span>Schema</span></div><div class="result">Results tab · request_type | total</div></div></div><figcaption>Computer lab · inset terminal with schema rail and results tab</figcaption></figure>
+</div>
+<p>Both use the same SQL and grading services. The library uses a desk-height crop and records printout. In the lab, the monitor occupies more of the frame. Classroom scenes can use a staff laptop. Outdoor scenes transition to a story-appropriate device or indoor workstation.</p>
+<div class="framed"><figure><div class="scene workscene lab mobile-work landscape"><div class="shell"><header>Lab terminal</header><p>Compare support requests by type.</p>
+<div class="workpad"><pre class="editor">SELECT request_type,
+       COUNT(*) AS total
+FROM support_requests
+▌</pre></div><div class="actions"><span class="run">Run query</span><span>Learn</span><span>Hint</span><span>Schema</span></div><div class="result">Feedback stays above the keyboard.</div></div><div class="keeb" aria-label="Illustration of open Android keyboard"><div class="keyrow"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></div><div class="keyrow"><span>Q</span><span>W</span><span>E</span><span>R</span><span>T</span><span>Y</span><span>U</span><span>I</span><span>O</span><span>P</span></div><div class="keyrow"><span>A</span><span>S</span><span>D</span><span>F</span><span>G</span><span>H</span><span>J</span><span>K</span><span>L</span></div><div class="keyrow"><span>⇧</span><span>Z</span><span>X</span><span>C</span><span>V</span><span>B</span><span>N</span><span>M</span><span>⌫</span></div><div class="keyrow"><span>?123</span><span>,</span><span>Space</span><span>.</span><span>Enter</span></div></div></div><figcaption>Phone landscape · keyboard-open preview with objective, editor, Run and feedback visible</figcaption></figure>
+<figure><div class="scene workscene library mobile-work portrait"><div class="shell"><header>Library records desk</header><p>Find the year in the archived ledger.</p>
+<div class="workpad"><pre class="editor">SELECT first_name,
+       school_year
+FROM archived_student_records
+▌</pre></div><div class="actions"><span class="run">Run query</span><span>Learn</span><span>Hint</span><span>Schema</span></div><div class="result">Feedback stays above the keyboard.</div></div><div class="keeb" aria-label="Illustration of open Android keyboard"><div class="keyrow"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></div><div class="keyrow"><span>Q</span><span>W</span><span>E</span><span>R</span><span>T</span><span>Y</span><span>U</span><span>I</span><span>O</span><span>P</span></div><div class="keyrow"><span>A</span><span>S</span><span>D</span><span>F</span><span>G</span><span>H</span><span>J</span><span>K</span><span>L</span></div><div class="keyrow"><span>⇧</span><span>Z</span><span>X</span><span>C</span><span>V</span><span>B</span><span>N</span><span>M</span><span>⌫</span></div><div class="keyrow"><span>?123</span><span>,</span><span>Space</span><span>.</span><span>Enter</span></div></div></div><figcaption>Phone portrait · keyboard-open preview with a taller crop and stacked controls</figcaption></figure>
+</div>
+<p>Open the editor with the system keyboard in the same game route. Fit to safe area and keyboard insets, scroll the caret into view and preserve selection. Use scrollable results with a fixed header. Schema, Learn and Hint open within the workstation context. For a narrow desktop window, the schema rail moves into an on-demand drawer.</p>
+<div class="learn"><h3>Learn · Group rows with GROUP BY</h3>
+<p>Each output row summarizes one group. At a campus book swap, group books by genre to count how many of each are on the cart.</p>
+<pre>SELECT genre, COUNT(*) AS copies
+FROM book_cart
+GROUP BY genre;</pre><p class="mono">Cart: poetry, mystery, poetry → mystery 1, poetry 2</p>
+<p>Hint 1 points to the field that defines a group. Hint 2 asks which aggregate counts the members. The mission’s schema remains in its own tab.</p>
+</div></section>
+<section id="curriculum"><h2>6. Learning pathway</h2>
+<p>The current content database applies simple equality in missions 2, 3, 5, 6, 8, 13 and 17, and revisits basic ordering in 18. Missions 14, 16 and 19 show the same join path in their starter or lesson. Missions 7 and 15 prefill much of the aggregate syntax. The proposed matrix uses distinct skills early and makes later repeats explicit applications in the investigation.</p>
+<p>Keep five acts of four missions for the pilot and validate every moved clue against the story, case file and reveal boundaries. Keep the investigator’s evidence sequence and the final reveal. Adopt the selected exercises only after checking expected outputs, readiness and the effect on existing saves.</p>
+<div class="scroll"><table><thead><tr><th scope="col">Mission</th><th scope="col">Story job</th><th scope="col">SQL skill · prerequisite missions</th><th scope="col">Practice source and proposed output</th><th scope="col">Hint 1 → Hint 2</th><th scope="col">Misconception / acceptance check and payoff</th></tr>
+</thead><tbody><tr><td>01</td><td>Roster projection</td><td>SELECT / FROM · none</td><td>students → first_name, last_name, city; 20 rows</td><td>Which fields did the registrar request? → List those fields before FROM.</td><td>Reject SELECT * or missing column. Establish today’s roster.</td></tr>
+<tr><td>02</td><td>Check the Santos lead</td><td>WHERE text · 01</td><td>students → exact surname matches, first and last name</td><td>Which field stores surnames? → Use a quoted literal.</td><td>Exact match only. Establish surname is an unreliable identity key.</td></tr>
+<tr><td>03</td><td>Put the third-year roster in order</td><td>ORDER BY · 01–02</td><td>students → third-year roster sorted by last_name, student_id tie-break</td><td>Which column is your sort key? → Add a stable second key.</td><td>Check row order and ties. Organize the intake list.</td></tr>
+<tr><td>04</td><td>Triage two overlapping registrar leads</td><td>AND / OR · 02–03</td><td>students → registrar’s two cohorts with intentional overlap</td><td>Draw the two branches. → Parentheses group a branch.</td><td>A missing set of parentheses changes rows. Put relevant records in front of Liza.</td></tr>
+<tr><td>05</td><td>Search a damaged ledger index</td><td>LIKE · 02</td><td>archived_student_records → IDs and surname prefix matches</td><td>What part of the text survived? → Place the wildcard after the known prefix.</td><td>Reject wrong wildcard placement. Locate the old ledger clue.</td></tr>
+<tr><td>06</td><td>Read the review outcomes</td><td>DISTINCT · 01, 05</td><td>archived_student_records → one row per scholarship_review</td><td>Which values repeat? → Project a single field before de-duplicating.</td><td>Reject DISTINCT of the whole row. Introduce the review categories.</td></tr>
+<tr><td>07</td><td>Find incomplete contact records</td><td>IS NULL · 02</td><td>students → missing contact fields if an approved fixture adds one; fallback uses LEFT JOIN result NULLs</td><td>An absent value differs from an empty string. → Try the NULL predicate.</td><td>All existing practice columns are NOT NULL except implicit rowid PK declarations. Prefer a derived NULL lesson using a scoped example if no fixture change is approved.</td></tr>
+<tr><td>08</td><td>Bring two review queues together</td><td>IN · 02, 04</td><td>archived_student_records → pending or denied rows in deterministic order</td><td>Which two status labels matter? → Membership can use a list.</td><td>Accept equivalent OR. Preserve the pending/denied evidence.</td></tr>
+<tr><td>09</td><td>Identify the program behind a code</td><td>INNER JOIN · 01–03</td><td>students + programs → learner names and program name</td><td>Which key points from a student to a program? → Qualify column names.</td><td>Reject Cartesian product. Give a program label to the roster.</td></tr>
+<tr><td>10</td><td>Check identity across records</td><td>Registry joins · 09</td><td>students + student_registry + archived_student_records → matched IDs, or two FK-backed cohort views</td><td>Find the common parent. → Match stable registry IDs.</td><td>Current cohorts have zero shared IDs. Prefer two cohort views if no fixture change is approved. Add positive and negative test cases. Preserve the same-surname distinction.</td></tr>
+<tr><td>11</td><td>Count requests by type</td><td>COUNT + GROUP BY · 01, 06</td><td>support_requests → request_type; current totals 2, 3, 3</td><td>Which field defines a group? → Count rows per group.</td><td>Three types and correct counts. Show that support needs differ across the case.</td></tr>
+<tr><td>12</td><td>Find categories needing attention</td><td>HAVING · 11</td><td>support_requests → groups with three or more requests; scholarship and tutoring</td><td>Which condition depends on a count? → Filter after grouping.</td><td>Reject row filters that imitate the result only by chance. Focus the next investigation.</td></tr>
+<tr><td>13</td><td>Summarize adviser coursework</td><td>MIN / MAX / AVG · 09, 11</td><td>enrollments + subjects → summary of subject units for a chosen cohort</td><td>What numeric field is meaningful? → Check whether an enrollment or a subject is the unit of analysis.</td><td>Choose a fixture with different values. Keep scholarship request evidence in the scene or case file.</td></tr>
+<tr><td>14</td><td>Name the people behind requests</td><td>Multi-table JOIN + WHERE · 09–10</td><td>support_requests + archives + registry → pending requests tied to verified identities</td><td>Trace request to archive to registry. → Filter request status after establishing the joins.</td><td>Check key-based identity and stable sort. Preserve the original request-to-person reveal.</td></tr>
+<tr><td>15</td><td>Find archives with no linked requests</td><td>LEFT JOIN · 07, 09</td><td>archived_student_records + support_requests → archive 105 only in current fixture</td><td>Which records must survive even without a match? → Check a right-side key for NULL.</td><td>Include unmatched row. Make clear that no linked record proves only a gap in this sample.</td></tr>
+<tr><td>16</td><td>Compare case requests against peers</td><td>Subquery · 11–12, 14</td><td>support_requests → cases above average request count, with eligible archive IDs</td><td>First compute a baseline. → Use it as a comparison in the outer query.</td><td>Boundary equal to average stays out. Preserve Eli’s support record as an evidence beat and avoid treating volume as motive.</td></tr>
+<tr><td>17</td><td>Reconstruct the appeal window</td><td>Date range + sort · 03, 08</td><td>case_notes → dates and summaries for the selected period, with note_id tie-break</td><td>What are the first and last dates? → Review inclusivity and chronological order.</td><td>Check both boundaries and same-date ties. Keep appeal and follow-up chronology.</td></tr>
+<tr><td>18</td><td>Connect the follow-up clues</td><td>Joins, filters and aliases · 10, 14, 17</td><td>case_notes + archives + registry → selected follow-up notes with provenance</td><td>Which row identifies the person? → Attach note type and date after the key-based join.</td><td>Reject matching by name alone. Keep the testimony and timing of the original story.</td></tr>
+<tr><td>19</td><td>Build an evidence summary</td><td>Grouping with joined context · 11–12, 18</td><td>archive + case_notes → count by note type for a verified identity</td><td>Choose one note per counted row. → Group after filtering to the case.</td><td>Check fan-out, grouping and totals. Keep the original ledger payoff without revealing the final event.</td></tr>
+<tr><td>20</td><td>Present the final case finding</td><td>Integrative SELECT · 10–19</td><td>registry + archives + case_notes → verified dated resolution and short summary</td><td>Build the verified person’s timeline first. → Narrow to the document the mentor requested.</td><td>Reject wrong person, note type or ordering. Trigger the original final story and mentor handoff.</td></tr>
+</tbody></table>
+</div>
+<p><strong>Fixture decisions.</strong> The practice file has 8 tables. There are 20 current students, 5 archived records, 25 distinct registry identities, 8 support requests and 6 case notes. Archive 105 already has no requests, so mission 15 needs no extra row. The saved fixture has zero overlap between current and archived IDs. For mission 10, the approved no-fixture option can join each cohort through the registry in separate views. For mission 07, teach NULL with an unrelated toy table in Learn plus a prepared derived column in the task, or explicitly approve a meaningful nullable practice field. Avoid altering identity or moving clues merely to fit a lesson.</p>
+<p><strong>Grading and saves.</strong> Use real read-only SQLite and result equivalence. Define whether column names, duplicates, NULLs and order matter for every mission. Add alternate valid solutions, wrong-shape examples, equivalent predicates and fixture cases that distinguish coincidental answers. Keep rejected statements separate from wrong answers. Keep the paid hint and solution-after-attempts policy until the owner approves any scoring change. Version the course and preserve previously completed mission IDs/scores before changing meaning under an existing challenge ID.</p>
+<p><a href="../docs/20_MISSION_CAMPAIGN.md#L1">Original campaign</a></p>
+</section>
+<section id="mobile"><h2>7. Mobile reliability plan</h2>
+<p><strong>Rotation.</strong> Enter a mission, type a distinctive draft, rotate both ways with the keyboard open, dismiss it and rotate back. Repeat during a dialogue choice, across recent apps and lock/unlock, and with Android activity and process recreation. Capture stage, challenge ID, beat, draft and selection, attempts, hint state and result before and after. The viewport replaces the game subtree when bounds are portrait, so setup/stage/story/editor state can be discarded. Dart and the Android shell generator also lock landscape. Check the generated manifest and Android activity lifecycle before attributing the field report to either path.</p>
+<p><strong>Audio.</strong> Start title music, trigger a scene-track change and switch apps or lock during its fade. Repeat foreground/background, mute/resume and Windows minimize/restore. Capture lifecycle events and listening results. Track selection currently reacts to game stages, with no app lifecycle subscription in GameRoot. Add lifecycle observation and serialize pause/resume and fades so playback follows foreground state and user volume.</p>
+<p><strong>Implementation after approval.</strong> Keep the active game mounted across layout branches. Store a versioned checkpoint for stage, mission ID, story beat, avatar, pending result state and SQL draft. Restore before routing; preserve progress and scoring transaction semantics. Reconcile a checkpoint with committed attempts after process death. Use local persistence and never deduct for recreation. Keep all editor actions reachable with the keyboard open.</p>
+<p><a href="../flutter_app/lib/main.dart#L55">Game state</a> · <a href="../flutter_app/lib/widgets/game_viewport.dart#L13">Portrait branch</a> · <a href="../flutter_app/lib/audio_controller.dart#L32">Audio transitions</a> · <a href="../tools/configure_native_shells.py#L1">Android shell configuration</a></p>
+</section>
+<section id="decisions"><h2>8. Decisions for the owner</h2>
+<ol><li>Which dialogue direction should the pilot use, A subtitle, B storybook, or C adaptive hybrid? Proposed speaker treatment is a small name above the line, with location on entry and chapter/beat metadata in the journal.</li><li>Approve the separate 20-mission curriculum proposal? Proposed starting point uses existing data where possible, with a toy NULL exercise and FK-backed cohort views to avoid changing identities.</li><li>Approve a pilot portrait and both workstations? Proposed pilot is one Gabo expression beside Eli, a library records desk and a lab terminal, followed by a contact sheet review.</li><li>Approve responsive portrait and landscape mission play? The alternative is a preserved-state landscape-only rotate prompt.</li></ol><p>Next batches follow the brief: foundation, portrait and dialogue pilot, workstations, approved curriculum, then Android/Windows device verification and packaging. Professor-facing report, demo evidence and architecture materials follow validated behavior. Keep the corrected 15-table ERD aligned with any approved schema changes.</p>
+</section>
+</main></body>
+</html>

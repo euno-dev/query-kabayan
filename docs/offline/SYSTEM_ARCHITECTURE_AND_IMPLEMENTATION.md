@@ -78,7 +78,7 @@ The app uses one root state machine: `home → setup → story → mission → s
 | File | Installed source | Permissions | Responsibility |
 |---|---|---|---|
 | `content.sqlite` | Copy from `assets/database` into app-support directory | Opened read-only | Chapters, lessons, 20 challenges, worked solutions and expected results. |
-| `practice.sqlite` | Copy from `assets/database` into app-support directory | Opened **read-only** in a dedicated worker | Seven fictional teaching tables and their rows. |
+| `practice.sqlite` | Copy from `assets/database` into app-support directory | Opened **read-only** in a dedicated worker | Eight fictional teaching tables and their rows. |
 | `progress.sqlite` | Created in application-support directory at first launch | Writable by game service only | One player's avatar, attempts, hints, scores, chapter summaries. |
 
 **Why separate files?** The learner's SQL connection can see only the practice database. It cannot query or update the saved progress or the answer key because those tables are in distinct SQLite files and the worker never attaches them. The read-only handle prevents legitimate and malicious write statements even if a string validator were bypassed. This is a stronger boundary than using one writable SQLite file for everything.
@@ -138,12 +138,13 @@ sequenceDiagram
 
 ## 6. Relational model and normalization
 
-The **complete 14-table ERD** is in `docs/offline/ERD_COMPLETE.svg` (zoomable), `ERD_COMPLETE.pdf` (printable) and `ERD_COMPLETE.dot` (editable Graphviz source). See `DATA_DICTIONARY_AND_NORMALIZATION.md` for every column and primary/foreign key.
+The **complete 15-table ERD** is in `docs/offline/ERD_COMPLETE.svg` (zoomable), `ERD_COMPLETE.pdf` (printable) and `ERD_COMPLETE.dot` (editable Graphviz source). See `DATA_DICTIONARY_AND_NORMALIZATION.md` for every column and primary/foreign key.
 
-### Practice data (seven tables)
+### Practice data (eight tables)
 
 - `programs (program_id PK)` 1:N `students (student_id PK, program_id FK)`.
 - `subjects (subject_id PK)` 1:N `enrollments (enrollment_id PK, subject_id FK)`; `students` 1:N `enrollments`.
+- `student_registry (registry_id PK)` 1:0..1 `students (registry_id FK, UNIQUE)` and 1:N `archived_student_records (registry_id FK)`. This is the necessary shared identity and makes current/historical datasets part of the same relational model. Archive names are a historical snapshot; registry names are the canonical identities.
 - `archived_student_records (archive_id PK)` 1:N `support_requests (request_id PK, archive_id FK)`.
 - `archived_student_records` 1:N `case_notes (note_id PK, archive_id FK)`.
 

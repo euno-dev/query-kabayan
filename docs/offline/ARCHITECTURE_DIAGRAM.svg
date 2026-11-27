@@ -106,16 +106,16 @@
 <!-- practice -->
 <g id="node6" class="node">
 <title>practice</title>
-<path fill="#d9f4ee" stroke="#227d76" stroke-width="1.4" d="M1476.5,-297.5C1476.5,-297.5 1375.5,-297.5 1375.5,-297.5 1369.5,-297.5 1363.5,-291.5 1363.5,-285.5 1363.5,-285.5 1363.5,-244.5 1363.5,-244.5 1363.5,-238.5 1369.5,-232.5 1375.5,-232.5 1375.5,-232.5 1476.5,-232.5 1476.5,-232.5 1482.5,-232.5 1488.5,-238.5 1488.5,-244.5 1488.5,-244.5 1488.5,-285.5 1488.5,-285.5 1488.5,-291.5 1482.5,-297.5 1476.5,-297.5"/>
+<path fill="#d9f4ee" stroke="#227d76" stroke-width="1.4" d="M1500,-297.5C1500,-297.5 1352,-297.5 1352,-297.5 1346,-297.5 1340,-291.5 1340,-285.5 1340,-285.5 1340,-244.5 1340,-244.5 1340,-238.5 1346,-232.5 1352,-232.5 1352,-232.5 1500,-232.5 1500,-232.5 1506,-232.5 1512,-238.5 1512,-244.5 1512,-244.5 1512,-285.5 1512,-285.5 1512,-291.5 1506,-297.5 1500,-297.5"/>
 <text text-anchor="middle" x="1426" y="-274.9" font-family="Helvetica,sans-Serif" font-size="12.00">practice.sqlite</text>
-<text text-anchor="middle" x="1426" y="-261.9" font-family="Helvetica,sans-Serif" font-size="12.00">7 fictional tables</text>
+<text text-anchor="middle" x="1426" y="-261.9" font-family="Helvetica,sans-Serif" font-size="12.00">8 related practice tables</text>
 <text text-anchor="middle" x="1426" y="-248.9" font-family="Helvetica,sans-Serif" font-size="12.00">READ&#45;ONLY</text>
 </g>
 <!-- worker&#45;&gt;practice -->
 <g id="edge7" class="edge">
 <title>worker&#45;&gt;practice</title>
-<path fill="none" stroke="#586174" stroke-width="1.5" d="M1106.2,-243.04C1180.67,-248.17 1286.11,-255.43 1355.01,-260.18"/>
-<polygon fill="#586174" stroke="#586174" stroke-width="1.5" points="1355.06,-262.99 1363.23,-260.75 1355.44,-257.4 1355.06,-262.99"/>
+<path fill="none" stroke="#586174" stroke-width="1.5" d="M1106.2,-243.04C1172.7,-247.62 1263.91,-253.9 1331.74,-258.58"/>
+<polygon fill="#586174" stroke="#586174" stroke-width="1.5" points="1331.72,-261.38 1339.89,-259.14 1332.1,-255.79 1331.72,-261.38"/>
 <text text-anchor="middle" x="1165.5" y="-251" font-family="Helvetica,sans-Serif" font-size="10.00">SELECT only</text>
 </g>
 <!-- assets -->

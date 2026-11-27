@@ -1,0 +1,237 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
+import { useFonts } from 'expo-font';
+import { setVisibilityAsync } from 'expo-navigation-bar';
+import { cards } from './assets';
+import { activateAudio, audioSettings, configureAudio, playMusic, sound } from './audio';
+import { openGame } from './database';
+import Mission from './Mission';
+import Story from './Story';
+import { Art, box, Button, C, fill, Label, Overlay, Portrait, styles } from './ui';
+
+export default function App() {
+  const [fontsReady] = useFonts({Silkscreen: require('../assets/Silkscreen-Regular.ttf')});
+  const {width, height: windowHeight} = useWindowDimensions();
+  const [keyboardTop, setKeyboardTop] = useState(null);
+  const [stage, setStage] = useState('home');
+  const [dialog, setDialog] = useState(null);
+  const [game, setGame] = useState(null);
+  const [records, setRecords] = useState([]);
+  const [avatar, setAvatar] = useState('boy');
+  const [photo, setPhoto] = useState(null);
+  const [mission, setMission] = useState(0);
+  const [chapter, setChapter] = useState(0);
+  const [recap, setRecap] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [levels, setLevels] = useState(audioSettings);
+  const entrance = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (levels.reducedMotion) { entrance.setValue(1); return; }
+    entrance.setValue(0);
+    const motion = Animated.timing(entrance, {
+      toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    });
+    motion.start();
+    return () => motion.stop();
+  }, [entrance, stage, levels.reducedMotion]);
+
+  async function load() {
+    setError('');
+    try {
+      const service = await openGame();
+      setRecords(await service.progress());
+      setGame(service);
+    } catch (err) { setError(err.message); }
+  }
+  useEffect(() => {
+    load();
+    setVisibilityAsync('hidden').catch(() => {});
+    const state = AppState.addEventListener('change', status => {
+      activateAudio(status === 'active');
+      if (status === 'active') setVisibilityAsync('hidden').catch(() => {});
+    });
+    const show = Keyboard.addListener('keyboardDidShow', event => setKeyboardTop(event.endCoordinates.screenY));
+    const hide = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardTop(null);
+      setVisibilityAsync('hidden').catch(() => {});
+    });
+    return () => { state.remove(); show.remove(); hide.remove(); };
+  }, []);
+  useEffect(() => {
+    if (stage === 'home' || stage === 'setup') playMusic('after_class');
+    if (stage === 'complete') playMusic('emotional');
+  }, [stage]);
+  function home() {
+    Keyboard.dismiss();
+    game?.progress().then(setRecords).catch(e => setError(e.message));
+    setStage('home');
+  }
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (dialog) { setDialog(null); return true; }
+      if (stage === 'home') return false;
+      home();
+      return true;
+    });
+    return () => back.remove();
+  }, [dialog, stage, game]);
+  async function openSetup(restart = false) {
+    if (busy || !game) return;
+    sound();
+    setBusy(true);
+    try {
+      if (restart) { await game.reset(); setRecords([]); }
+      const saved = await game.profile();
+      setAvatar(saved.avatar_choice);
+      setPhoto(saved.photo_face_up == null ? null : Boolean(saved.photo_face_up));
+      setDialog(null);
+      setStage('setup');
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  async function begin() {
+    if (busy) return;
+    sound();
+    setBusy(true);
+    try {
+      await game.selectAvatar(avatar);
+      const progress = await game.progress();
+      const open = game.course.findIndex(item => !progress.some(row => row.challenge_id === item.challenge_id && row.is_completed));
+      setRecords(progress);
+      if (open < 0) setStage('complete');
+      else {
+        setMission(open);
+        setChapter(open);
+        setRecap(open > 0);
+        setStage('story');
+      }
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+  function continueStory() { setChapter(mission + 1); setRecap(false); setStage('story'); }
+  async function storyDone() {
+    if (chapter === 0 || recap) {
+      setRecap(false);
+      setStage('mission');
+    } else if (mission + 1 < game.course.length) {
+      setMission(mission + 1);
+      setStage('mission');
+    } else {
+      setRecords(await game.progress());
+      setStage('complete');
+    }
+  }
+  async function savePhoto(value) { await game.savePhoto(value); setPhoto(value); }
+  const name = avatar === 'girl' ? 'Jodi' : 'Gabo';
+  const editorMode = keyboardTop != null && stage === 'mission';
+  const height = editorMode ? Math.min(windowHeight, keyboardTop) : windowHeight;
+  const scale = editorMode ? width / 1280 : Math.min(width / 1280, height / 720);
+  const stageHeight = editorMode ? height / scale : 720;
+  const score = records.reduce((total, row) => total + row.score, 0);
+  return <View style={{flex: 1, backgroundColor: C.editor, overflow: 'hidden'}}>
+    <StatusBar hidden />
+    <View style={{
+      position: 'absolute', width: 1280, height: stageHeight,
+      left: (width - 1280) / 2, top: (height - stageHeight) / 2,
+      transform: [{scale}], backgroundColor: C.ink, overflow: 'hidden',
+    }}>
+      {fontsReady && <Animated.View style={[fill, {opacity: entrance,
+        transform: [{translateX: entrance.interpolate({inputRange: [0, 1], outputRange: [15, 0]})}]}]}>
+        {stage === 'home' && <>
+          <Art name="title" />
+          <View style={[fill, {backgroundColor: '#18242b18'}]} />
+          <View style={box(66, 62, 650, 100)}>
+            <Label size={50}>Query, Kabayan!</Label>
+            <Label size={18} color={C.sea}>The Records We Leave Behind</Label>
+          </View>
+          <View style={{position: 'absolute', left: 56, bottom: 68, alignItems: 'flex-start'}}>
+            <Button plain size={24} onPress={!game || busy ? null : () => openSetup()}>
+              {records.some(row => row.attempts_used || row.hints_used) ? 'Continue case' : 'Start game'}
+            </Button>
+            <Button plain size={24} onPress={!game || busy ? null : () => setDialog('restart')}>Restart case</Button>
+            <Button plain size={24} onPress={() => setDialog('help')}>How to play</Button>
+            <Button plain size={24} onPress={() => setDialog('settings')}>Settings</Button>
+            <Button plain size={24} onPress={() => setDialog('credits')}>Credits</Button>
+            {!game && <Label size={15} color={C.sea}>{error ? 'Local data unavailable' : 'Opening local database…'}</Label>}
+            {error && <><Label color={C.coral} size={14}>{error}</Label><Button plain onPress={load}>Retry</Button></>}
+          </View>
+        </>}
+        {stage === 'setup' && <>
+          <Art name="setup" />
+          <View style={[box(0, 0, 445, 720), {backgroundColor: '#18242bd9'}]} />
+          <View style={[box(56, 94, 350, 560), {gap: 29, alignItems: 'flex-start'}]}>
+            <Image source={cards.friends_photo} style={{width: 180, height: 110, transform: [{rotate: '-3deg'}], borderWidth: 6, borderColor: '#eae0cb'}} />
+            <Label size={42}>Choose your perspective</Label>
+            <Label size={23} style={{lineHeight: 31}}>{avatar === 'girl'
+              ? '“Tabingi na naman. May tape pa kaya sa drawer ni Eli?”'
+              : '“Teka, tabingi yung banner. Kita sa litrato, ’no?”'}</Label>
+            <Button style={{minWidth: 224, minHeight: 54}} onPress={busy ? null : begin}>{busy ? 'Saving…' : 'Play as ' + name}</Button>
+            {error ? <Label color={C.coral}>{error}</Label> : null}
+          </View>
+          {[['boy', 'Gabo'], ['girl', 'Jodi']].map(([value, character], i) =>
+            <Pressable key={value} accessibilityRole="button" accessibilityLabel={character}
+              accessibilityState={{selected: avatar === value}} style={box(430 + i * 412, 200, 398, 482)}
+              onPress={() => { sound(); setAvatar(value); }}>
+              <Portrait name={character.toLowerCase()} expression="front" right={i === 1} style={box(4, 0, 390, 460)} />
+              <View style={[styles.button, avatar === value && styles.selected,
+                {position: 'absolute', bottom: 0, alignSelf: 'center', borderRadius: 18}]}>
+                <Label size={25}>{character}</Label>
+              </View>
+            </Pressable>)}
+        </>}
+        {stage === 'story' && <Story key={chapter + '-' + recap} chapter={chapter} recap={recap} avatar={avatar}
+          photo={photo} savePhoto={savePhoto} done={storyDone} />}
+        {stage === 'mission' && <Mission key={mission} game={game} index={mission} exit={home}
+          keyboard={editorMode} stageHeight={stageHeight} next={continueStory} settings={() => setDialog('settings')} />}
+        {stage === 'complete' && <>
+          <Art name="complete" />
+          <View style={[fill, {backgroundColor: '#18242b8e'}]} />
+          <View style={[box(92, 92, 1096, 496), styles.section, {flexDirection: 'row', gap: 35}]}>
+            <View style={{width: 486, gap: 15}}>
+              <Image source={cards.friends_photo} style={{width: 486, height: 282}} resizeMode="contain" />
+              <Label color={C.sea}>“Some records end. The promises we keep go on.”</Label>
+            </View>
+            <View style={{flex: 1, gap: 15}}>
+              <Label size={35}>For Eli</Label>
+              <Label size={19}>Twenty investigations brought the friends closer to the truth. The roster could not tell Eli’s whole story. His kindness, his struggles, and his unfinished peer-support proposal live on in the people who remember him.</Label>
+              <Label size={18}>Gabo, Jodi and Miguel choose to carry his promise forward— not by rewriting the past, but by showing up for the next student who needs help.</Label>
+              <Label size={21} color={C.sea}>Your investigation score</Label>
+              <Label size={37} color={C.sea}>{score} / 2000</Label>
+              <Label size={15}>Score measures SQL practice, not the worth of the story you uncovered.</Label>
+              <Button onPress={() => setDialog('scores')}>View mission scores</Button>
+            </View>
+          </View>
+          <Button style={box(478, 644, 324, 47)} onPress={home}>Return to title</Button>
+        </>}
+        {dialog && <Overlay title={{restart:'Restart case', help:'How to play', settings:'Sounds & comfort',
+          credits:'Credits', scores:'Mission scores'}[dialog]} close={() => setDialog(null)}>
+          {dialog === 'restart' && <>
+            <Label>Start the case again? This clears your local progress, scores and choices.</Label>
+            <Button onPress={busy ? null : () => openSetup(true)}>Restart case</Button>
+          </>}
+          {dialog === 'help' && <>
+            <Label>Pick Gabo or Jodi, tap to reveal and advance dialogue, and follow the DAVSU case through 20 SQL missions.</Label>
+            <Label>Read the objective and Learn notes. Use Schema to find table and column names, then write a single SELECT query.</Label>
+            <Label>Each mission starts at 100 points. Wrong attempts cost 10 and hints cost 15. After five attempts, the worked solution unlocks the next story scene.</Label>
+          </>}
+          {dialog === 'credits' && <Label>Query, Kabayan! · The Records We Leave Behind. An offline SQL visual novel set at the fictional DAVSU.</Label>}
+          {dialog === 'settings' && <>
+            {[['music','Music'], ['effects','Sound effects']].map(([key, title]) =>
+              <View key={key} style={styles.row}>
+                <Label style={{minWidth: 245}}>{title} · {Math.round(levels[key] * 100)}%</Label>
+                <Button onPress={() => setLevels(configureAudio({[key]: Math.max(0, levels[key] - .1)}))}>−</Button>
+                <Button onPress={() => setLevels(configureAudio({[key]: Math.min(1, levels[key] + .1)}))}>+</Button>
+              </View>)}
+            <Button active={levels.reducedMotion} onPress={() => setLevels(configureAudio({reducedMotion: !levels.reducedMotion}))}>
+              Reduce screen shake and motion · {levels.reducedMotion ? 'On' : 'Off'}
+            </Button>
+          </>}
+          {dialog === 'scores' && game.course.map(item => <Label key={item.challenge_id}>
+            {item.title} · {records.find(row => row.challenge_id === item.challenge_id)?.score ?? 0} / {item.max_score}
+          </Label>)}
+        </Overlay>}
+      </Animated.View>}
+    </View>
+  </View>;
+}

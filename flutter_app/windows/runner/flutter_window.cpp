@@ -1,3 +1,4 @@
+#include "game_fullscreen.h"
 #include "flutter_window.h"
 
 #include <optional>
@@ -51,6 +52,10 @@ LRESULT
 FlutterWindow::MessageHandler(HWND hwnd, UINT const message,
                               WPARAM const wparam,
                               LPARAM const lparam) noexcept {
+  if (message == WM_SYSCOMMAND && (wparam & 0xfff0) == SC_MAXIMIZE) {
+    game_fullscreen::Toggle(hwnd);
+    return 0;
+  }
   // Give Flutter, including plugins, an opportunity to handle window messages.
   if (flutter_controller_) {
     std::optional<LRESULT> result =

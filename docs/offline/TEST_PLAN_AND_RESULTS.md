@@ -12,7 +12,8 @@
 | All 20 canonical SQL solutions | Same script, Python's SQLite runtime | **PASS** — every solution returned expected columns and multiset rows; required ordering also matched. |
 | SQLite foreign keys | `PRAGMA foreign_key_check` on both generated DBs | **PASS** — no invalid FKs. |
 | SQLite integrity | `PRAGMA integrity_check` on both generated DBs | **PASS** — `ok`. |
-| ERD and dictionary generation | `python tools/generate_offline_erd.py` / Graphviz | **PASS** — 14-table ERD in DOT, SVG, PNG and PDF plus column dictionary. |
+| ERD and dictionary generation | `python tools/generate_offline_erd.py` / Graphviz | **PASS** — 15-table ERD in DOT, SVG, PNG and PDF plus column dictionary. |
+| Student registry relationship check | `python tools/verify_student_registry_relationship.py` | **PASS** — shared identity FKs, 20 current joins, 5 archival joins; orphan archive rejected. |
 | Offline package verification | `python tools/verify_offline_package.py` | **PASS** — 9 checks: 20 wrapped native-style queries, practice write denial, save persistence after reopen, 61 artwork files, 8 audio files, runtime dependency scan, documentation existence, DB counts and integrity. |
 | Professor printable report | `python tools/build_professor_report.py`; PDF render | **PASS** — 7-page report rendered and visually inspected. |
 
@@ -37,6 +38,7 @@ In PowerShell from the extracted project root:
 ```powershell
 python .\tools\build_offline_databases.py
 python .\tools\generate_offline_erd.py
+python .\tools\verify_student_registry_relationship.py
 python .\tools\verify_offline_package.py
 powershell -ExecutionPolicy Bypass -File .\scripts\build_offline_release.ps1
 ```

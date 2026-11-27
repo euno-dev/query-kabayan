@@ -20,8 +20,14 @@ CREATE TABLE programs (
  program_id INTEGER PRIMARY KEY, program_code TEXT NOT NULL UNIQUE,
  program_name TEXT NOT NULL, department TEXT NOT NULL
 );
+-- Stable identity spans both the 2026 roster and historical case files.
+CREATE TABLE student_registry (
+ registry_id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL
+);
 CREATE TABLE students (
- student_id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+ student_id INTEGER PRIMARY KEY,
+ registry_id INTEGER NOT NULL UNIQUE REFERENCES student_registry(registry_id),
+ first_name TEXT NOT NULL, last_name TEXT NOT NULL,
  program_id INTEGER NOT NULL REFERENCES programs(program_id),
  year_level INTEGER NOT NULL, city TEXT NOT NULL
 );
@@ -41,7 +47,9 @@ CREATE TABLE enrollments (
 );
 CREATE INDEX idx_enrollments_subject ON enrollments(subject_id);
 CREATE TABLE archived_student_records (
- archive_id INTEGER PRIMARY KEY, first_name TEXT NOT NULL, last_name TEXT NOT NULL,
+ archive_id INTEGER PRIMARY KEY,
+ registry_id INTEGER NOT NULL REFERENCES student_registry(registry_id),
+ first_name TEXT NOT NULL, last_name TEXT NOT NULL,
  school_year TEXT NOT NULL, enrollment_status TEXT NOT NULL
  CHECK(enrollment_status IN ('enrolled','withdrawn','graduated')),
  scholarship_review TEXT NOT NULL CHECK(scholarship_review IN ('none','pending','approved','denied'))
@@ -97,6 +105,7 @@ PRAGMA foreign_keys = ON;
 CREATE TABLE players (
  player_id INTEGER PRIMARY KEY, display_name TEXT NOT NULL DEFAULT 'Gabo',
  avatar_choice TEXT NOT NULL DEFAULT 'boy' CHECK(avatar_choice IN ('boy','girl')),
+ photo_face_up INTEGER CHECK(photo_face_up IN (0,1)),
  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE player_challenge_status (
@@ -202,8 +211,8 @@ def check_campaign():
 
 if __name__ == '__main__':
     make('practice.sqlite', PRACTICE_SCHEMA, ['04_seed_practice.sql', '06_upgrade_to_20_missions.sql'],
-         {'programs','students','subjects','enrollments','archived_student_records','support_requests','case_notes'})
-    make('content.sqlite', CONTENT_SCHEMA, ['03_seed_app.sql', '07_refresh_teaching_examples.sql'],
+         {'programs','student_registry','students','subjects','enrollments','archived_student_records','support_requests','case_notes'})
+    make('content.sqlite', CONTENT_SCHEMA, ['03_seed_app.sql', '07_refresh_teaching_examples.sql', '10_offline_curriculum.sql'],
          {'chapters','lessons','challenges'})
     check_campaign()
     # Keep a copy for auditing and setup docs; not bundled with the game binary.

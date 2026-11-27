@@ -1,26 +1,28 @@
-# Query, Kabayan! — 20-mission campaign
+# Offline campaign
 
-- **01. The Student Roster** — SELECT / FROM: Return first_name, last_name, city for every current student.
-- **02. Another Santos** — WHERE (text): Return first_name, last_name for current students whose last_name is Santos.
-- **03. The Third-Year Batch** — WHERE (number): Return first_name, last_name, year_level for students whose year_level is 3.
-- **04. Order of Names** — ORDER BY: Return first_name, last_name from students, ordered by last_name ascending.
-- **05. The Old Ledger** — Historical WHERE: Return first_name, last_name, school_year from archived_student_records where school_year is 2024-2025.
-- **06. Three Withdrawals** — WHERE (status): Return first_name, last_name, enrollment_status for withdrawn archived students.
-- **07. Count What Changed** — COUNT: Return one column named withdrawn_count with the number of withdrawn archive records.
-- **08. Pending Review** — WHERE (review): Return first_name, last_name, scholarship_review for archived students whose scholarship_review is pending.
-- **09. The Letter S** — LIKE: Return archive_id, first_name, last_name for archived surnames beginning with S, ordered by last_name ascending.
-- **10. Different Review Outcomes** — DISTINCT: Return each distinct scholarship_review value from archived_student_records.
-- **11. Two Open Files** — AND: Return first_name, last_name for archived students with enrollment_status withdrawn AND scholarship_review pending, ordered by last_name.
-- **12. Reviews Needing Attention** — IN: Return first_name, last_name, scholarship_review for reviews that are pending or denied, sorted by last_name.
-- **13. Requests for Help** — Filtered Requests: Return request_id, archive_id, request_type from support_requests whose request_type is scholarship, ordered by request_id.
-- **14. Names Behind the Requests** — JOIN: Return first_name, last_name, request_type of pending support requests, sorted by last_name then request_id.
-- **15. A Network of Help** — GROUP BY: Return request_type and COUNT(*) AS total from support_requests grouped by request_type.
-- **16. Eli Helped Too** — JOIN and WHERE: Return request_id, request_type, request_status for support requests belonging to Eli Santos, sorted by request_id.
-- **17. The Appeal** — Case Notes: Return note_id, note_date, note_summary for case_notes where note_type is appeal, sorted by note_date.
-- **18. The Follow-Ups** — Chronology: Return note_date, note_type, note_summary for all case_notes ordered from earliest to latest by note_date.
-- **19. Eli’s Work in the Ledger** — JOIN (notes): Return note_date and note_type for case_notes connected to Eli Santos, ordered by note_date.
-- **20. The Proposal Left Behind** — Final Evidence: Return note_date, note_summary for the case_note connected to Eli Santos whose note_type is resolution, ordered by note_date.
+Five acts follow the investigation from the current roster to Eli’s documented proposal. Each mission grades the columns, rows and any required ordering from a real SQLite SELECT. Existing saves retain their mission IDs, scores and completion status.
 
-Five acts of four missions each. Chapter endings are reflective; the death reveal is held until the final mission's post-story. Personal letters are story assets, not SQL rows.
+| Mission | Concept | Assignment |
+| --- | --- | --- |
+| Mission 01: Roster projection | SELECT / FROM | Return first_name, last_name and city for every current student. |
+| Mission 02: Check the Santos lead | WHERE text | Return first_name and last_name for current students whose surname is exactly Santos. |
+| Mission 03: Put the third-year roster in order | ORDER BY | Return first_name, last_name and student_id for year three, sorted by surname then ID. |
+| Mission 04: Triage two overlapping registrar leads | AND / OR | List student_id and city for third-year students from either Imus or Kawit, in ID order. |
+| Mission 05: Search a damaged ledger index | LIKE | Retrieve archive_id, first_name, last_name and school_year for surnames beginning with S, in archive ID order. |
+| Mission 06: Read the review outcomes | DISTINCT | Return each scholarship_review label just once. |
+| Mission 07: Read the practice contact slips | IS NULL | The practice slips for files 101, 102 and 103 have one blank contact. Return archive_id for missing contacts in ID order. |
+| Mission 08: Bring two review queues together | IN | Return archive_id, first_name and scholarship_review for pending and denied reviews, in archive ID order. |
+| Mission 09: Identify the program behind a code | INNER JOIN | Return first_name, last_name and program_name for each current student in student ID order. |
+| Mission 10: Check identity across records | Registry joins | Find archived Santos identities by their registry key. Return registry_id, first_name, last_name and archive_id. |
+| Mission 11: Count requests by type | COUNT + GROUP BY | Return request_type and its request count as total for every type. |
+| Mission 12: Find categories needing attention | HAVING | Return request_type and total for types with at least three requests. |
+| Mission 13: Summarize adviser coursework | MIN / MAX / AVG | Across first-semester enrollments, return minimum, maximum and average subject units. Count each enrollment once and round average to two decimal places. |
+| Mission 14: Name the people behind requests | Multi-table JOIN + WHERE | Return registered first_name, last_name and request_type for pending requests, sorted by request ID. |
+| Mission 15: Find archives with no linked requests | LEFT JOIN | Return archive_id for every archive without a linked support request. |
+| Mission 16: Compare case requests against peers | Subquery | Among archives with at least one request, return archive_id and total for those above the average request count. Sort by archive ID. |
+| Mission 17: Reconstruct the appeal window | Date range + sort | Return note_date and note_summary from September 2 through 5, 2024 inclusive. Sort by date then note ID. |
+| Mission 18: Connect the follow-up clues | Joins, filters and aliases | For follow-up notes return registry_id, first_name, note_date and note_summary. Sort by date then note ID. |
+| Mission 19: Build an evidence summary | Grouping with joined context | For registry ID 21, return note_type and total notes of each type. |
+| Mission 20: Present the final case finding | Integrative SELECT | For registry ID 21 return first_name, last_name, note_date and note_summary for resolution notes in date then note ID order. |
 
-Existing installation: back up both databases, then run `database/06_upgrade_to_20_missions.sql` once. It clears previous challenge attempts and progression because the three old challenge IDs have been reassigned. New installation: run SQL setup scripts 00–04 in order (00 with local passwords).
+The contact slips in mission 7 are supplied by its starter query. They are fictional examples. Mission 10 uses the registry relationship to establish identity. The personal letter belongs to the final conversation.

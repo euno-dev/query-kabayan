@@ -12,10 +12,7 @@ try {
   if ($LASTEXITCODE -ne 0 -or $login -ne 'euno-dev') {
     throw "GitHub CLI must be authenticated as euno-dev, not $login."
   }
-  $prevEap = $ErrorActionPreference
-  $ErrorActionPreference = 'Continue'
   gh repo view 'euno-dev/query-kabayan' --json name 2>$null | Out-Null
-  $ErrorActionPreference = $prevEap
   if ($LASTEXITCODE -eq 0) {
     throw 'The repository euno-dev/query-kabayan already exists. Do not overwrite it; see docs/offline/GITHUB_REPOSITORY_AND_RELEASE.md.'
   }

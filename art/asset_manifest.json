@@ -1,9 +1,10 @@
 {
   "_readme": "THE ONE FILE TO EDIT when the art arrives. Replace null with a path RELATIVE TO THE art/ FOLDER (for example \"backgrounds/title.png\"), put the image in art/, then run: node tools/gen_assets.js   null = the app shows its built-in placeholder. Add new keys freely (lowercase letters, digits, underscore).",
   "backgrounds": {
-    "title": "backgrounds/bg_davsu_cinematic_sunset.png",
+    "title": "backgrounds/title_org_room.png",
     "setup": "backgrounds/bg_davsu_campus_day.png",
     "story_lab": "backgrounds/bg_davsu_computer_lab_day.png",
+    "workstation_pov": "backgrounds/bg_davsu_workstation_pov.png",
     "mission": "backgrounds/bg_davsu_computer_lab_day.png",
     "complete": "backgrounds/bg_davsu_memorial.png",
     "campus_day": "backgrounds/bg_davsu_campus_day.png",
@@ -20,78 +21,130 @@
   },
   "portraits": {
     "protagonist_boy": {
-      "neutral": "characters/gabo/expressions/gabo_portrait_neutral.png",
-      "talk": "characters/gabo/expressions/gabo_portrait_talking.png",
-      "happy": "characters/gabo/expressions/gabo_portrait_happy.png",
-      "surprised": "characters/gabo/expressions/gabo_portrait_surprised.png",
-      "worried": "characters/gabo/expressions/gabo_portrait_worried.png",
-      "thinking": "characters/gabo/expressions/gabo_portrait_thinking.png"
+      "neutral": "cast/gabo_neutral.png",
+      "talk": "cast/gabo_talking.png",
+      "happy": "cast/gabo_happy.png",
+      "surprised": "cast/gabo_surprised.png",
+      "worried": "cast/gabo_worried.png",
+      "thinking": "cast/gabo_thinking.png",
+      "neutral_left": "cast/gabo_neutral_left.png",
+      "talk_left": "cast/gabo_talking_left.png",
+      "happy_left": "cast/gabo_happy_left.png",
+      "surprised_left": "cast/gabo_surprised_left.png",
+      "worried_left": "cast/gabo_worried_left.png",
+      "thinking_left": "cast/gabo_thinking_left.png"
     },
     "protagonist_girl": {
-      "neutral": "characters/jodi/expressions/jodi_portrait_neutral.png",
-      "talk": "characters/jodi/expressions/jodi_portrait_talking.png",
-      "happy": "characters/jodi/expressions/jodi_portrait_happy.png",
-      "surprised": "characters/jodi/expressions/jodi_portrait_surprised.png",
-      "worried": "characters/jodi/expressions/jodi_portrait_worried.png",
-      "thinking": "characters/jodi/expressions/jodi_portrait_thinking.png"
+      "neutral": "cast/jodi_neutral.png",
+      "talk": "cast/jodi_talking.png",
+      "happy": "cast/jodi_happy.png",
+      "surprised": "cast/jodi_surprised.png",
+      "worried": "cast/jodi_worried.png",
+      "thinking": "cast/jodi_thinking.png",
+      "neutral_left": "cast/jodi_neutral.png",
+      "talk_left": "cast/jodi_talking.png",
+      "happy_left": "cast/jodi_happy.png",
+      "surprised_left": "cast/jodi_surprised.png",
+      "worried_left": "cast/jodi_worried.png",
+      "thinking_left": "cast/jodi_thinking.png"
     },
     "ate_liza": {
-      "neutral": "npcs/npc_ms_liza_reyes_portrait.png",
-      "happy": "npcs/npc_ms_liza_reyes_happy.png",
-      "thinking": "npcs/npc_ms_liza_reyes_thinking.png",
-      "worried": "npcs/npc_ms_liza_reyes_worried.png",
-      "disappointed": "npcs/npc_ms_liza_reyes_disappointed.png",
-      "celebrating": "npcs/npc_ms_liza_reyes_celebrating.png"
+      "neutral": "cast/liza_neutral.png",
+      "happy": "cast/liza_happy.png",
+      "thinking": "cast/liza_thinking.png",
+      "worried": "cast/liza_worried.png",
+      "disappointed": "cast/liza_disappointed.png",
+      "celebrating": "cast/liza_celebrating.png",
+      "neutral_left": "cast/liza_neutral_left.png",
+      "happy_left": "cast/liza_happy_left.png",
+      "thinking_left": "cast/liza_thinking_left.png",
+      "worried_left": "cast/liza_worried_left.png",
+      "disappointed_left": "cast/liza_disappointed_left.png",
+      "celebrating_left": "cast/liza_celebrating_left.png"
     },
     "kuya_migs": {
-      "neutral": "npcs/npc_miguel_santos_portrait.png"
+      "neutral": "cast/miguel_neutral.png",
+      "neutral_left": "cast/miguel_neutral_left.png"
     },
     "gabo": {
-      "neutral": "characters/gabo/expressions/gabo_portrait_neutral.png",
-      "talk": "characters/gabo/expressions/gabo_portrait_talking.png",
-      "happy": "characters/gabo/expressions/gabo_portrait_happy.png",
-      "surprised": "characters/gabo/expressions/gabo_portrait_surprised.png",
-      "worried": "characters/gabo/expressions/gabo_portrait_worried.png",
-      "thinking": "characters/gabo/expressions/gabo_portrait_thinking.png"
+      "neutral": "cast/gabo_neutral.png",
+      "talk": "cast/gabo_talking.png",
+      "happy": "cast/gabo_happy.png",
+      "surprised": "cast/gabo_surprised.png",
+      "worried": "cast/gabo_worried.png",
+      "thinking": "cast/gabo_thinking.png",
+      "front": "cast/gabo_front.png",
+      "neutral_left": "cast/gabo_neutral_left.png",
+      "talk_left": "cast/gabo_talking_left.png",
+      "happy_left": "cast/gabo_happy_left.png",
+      "surprised_left": "cast/gabo_surprised_left.png",
+      "worried_left": "cast/gabo_worried_left.png",
+      "thinking_left": "cast/gabo_thinking_left.png",
+      "front_left": "cast/gabo_front_left.png"
     },
     "jodi": {
-      "neutral": "characters/jodi/expressions/jodi_portrait_neutral.png",
-      "talk": "characters/jodi/expressions/jodi_portrait_talking.png",
-      "happy": "characters/jodi/expressions/jodi_portrait_happy.png",
-      "surprised": "characters/jodi/expressions/jodi_portrait_surprised.png",
-      "worried": "characters/jodi/expressions/jodi_portrait_worried.png",
-      "thinking": "characters/jodi/expressions/jodi_portrait_thinking.png"
+      "neutral": "cast/jodi_neutral.png",
+      "talk": "cast/jodi_talking.png",
+      "happy": "cast/jodi_happy.png",
+      "surprised": "cast/jodi_surprised.png",
+      "worried": "cast/jodi_worried.png",
+      "thinking": "cast/jodi_thinking.png",
+      "front": "cast/jodi_front.png",
+      "neutral_left": "cast/jodi_neutral.png",
+      "talk_left": "cast/jodi_talking.png",
+      "happy_left": "cast/jodi_happy.png",
+      "surprised_left": "cast/jodi_surprised.png",
+      "worried_left": "cast/jodi_worried.png",
+      "thinking_left": "cast/jodi_thinking.png",
+      "front_left": "cast/jodi_front.png"
     },
     "miguel_santos": {
-      "neutral": "npcs/npc_miguel_santos_portrait.png"
+      "neutral": "cast/miguel_neutral.png",
+      "neutral_left": "cast/miguel_neutral_left.png"
     },
     "cara_dela_cruz": {
-      "neutral": "npcs/npc_cara_dela_cruz_portrait.png"
+      "neutral": "cast/cara_neutral.png",
+      "neutral_left": "cast/cara_neutral_left.png"
     },
     "prof_ramon_valdez": {
-      "neutral": "npcs/npc_prof_ramon_valdez_portrait.png"
+      "neutral": "cast/ramon_neutral.png",
+      "neutral_left": "cast/ramon_neutral_left.png"
     },
     "ms_liza_reyes": {
-      "neutral": "npcs/npc_ms_liza_reyes_portrait.png",
-      "happy": "npcs/npc_ms_liza_reyes_happy.png",
-      "thinking": "npcs/npc_ms_liza_reyes_thinking.png",
-      "worried": "npcs/npc_ms_liza_reyes_worried.png",
-      "disappointed": "npcs/npc_ms_liza_reyes_disappointed.png",
-      "celebrating": "npcs/npc_ms_liza_reyes_celebrating.png"
+      "neutral": "cast/liza_neutral.png",
+      "happy": "cast/liza_happy.png",
+      "thinking": "cast/liza_thinking.png",
+      "worried": "cast/liza_worried.png",
+      "disappointed": "cast/liza_disappointed.png",
+      "celebrating": "cast/liza_celebrating.png",
+      "neutral_left": "cast/liza_neutral_left.png",
+      "happy_left": "cast/liza_happy_left.png",
+      "thinking_left": "cast/liza_thinking_left.png",
+      "worried_left": "cast/liza_worried_left.png",
+      "disappointed_left": "cast/liza_disappointed_left.png",
+      "celebrating_left": "cast/liza_celebrating_left.png"
     },
     "aling_nene": {
-      "neutral": "npcs/npc_aling_nene_portrait.png"
+      "neutral": "cast/nene_neutral.png",
+      "neutral_left": "cast/nene_neutral_left.png"
     },
     "karlo_aquino": {
-      "neutral": "npcs/npc_karlo_aquino_portrait.png"
+      "neutral": "cast/karlo_neutral.png",
+      "neutral_left": "cast/karlo_neutral_left.png"
     },
     "eli": {
-      "neutral": "npcs/npc_eli_portrait.png"
+      "neutral": "npcs/npc_eli_portrait.png",
+      "neutral_left": "npcs/npc_eli_portrait_left.png"
     }
   },
   "cards": {
     "dialogue_box": null,
     "nameplate": null,
+    "eli_library_shelf": "story/eli_library_shelf.png",
+    "keyboard_print": "story/keyboard_print.png",
+    "saved_seat": "story/saved_seat.png",
+    "folder_string": "story/folder_string.png",
+    "first_visitor": "story/first_visitor.png",
     "friends_photo": "story/friends_photo.png",
     "eli_reflection": "story/eli_reflection.png",
     "stage_cara_neutral": "staged/cara_neutral.png",
@@ -116,6 +169,22 @@
     "stage_liza_thinking": "staged/liza_thinking.png",
     "stage_liza_worried": "staged/liza_worried.png",
     "stage_miguel_neutral": "staged/miguel_neutral.png",
-    "stage_nene_neutral": "staged/nene_neutral.png"
+    "stage_nene_neutral": "staged/nene_neutral.png",
+    "canteen_lunch": "story/canteen_lunch.png",
+    "admin_queue": "story/admin_queue.png",
+    "corridor_bench": "story/corridor_bench.png",
+    "printer_forms": "story/printer_forms.png",
+    "canteen_help": "story/canteen_help.png",
+    "rainy_lab": "story/rainy_lab.png",
+    "folder_handoff": "story/folder_handoff.png",
+    "plaza_photo": "story/plaza_photo.png",
+    "letter_opening": "story/letter_opening.png",
+    "morning_memorial": "story/morning_memorial.png",
+    "lab_photo": "story/lab_photo.png",
+    "roster_lab": "story/roster_lab.png",
+    "classroom_clipboard": "story/classroom_clipboard.png",
+    "archive_ledger": "story/archive_ledger.png",
+    "canteen_count": "story/canteen_count.png",
+    "courtyard_folder": "story/courtyard_folder.png"
   }
 }

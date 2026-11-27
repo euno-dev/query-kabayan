@@ -42,7 +42,17 @@ for ix,(label, db) in enumerate(DBS.items()):
     for table in tables(db):
         fks=db.execute(f'PRAGMA foreign_key_list("{table}")').fetchall()
         for _,_,to,fromcol,tocol,*_ in fks:
-            lines.append(f'"{ix}_{to}" -> "{ix}_{table}" [label="1 to many",taillabel="1",headlabel="0..*",labeldistance=1.5];')
+            # A single-column UNIQUE foreign key gives 0..1, not 0..many.
+            unique_target = False
+            for _, index_name, unique, *_ in db.execute(f'PRAGMA index_list("{table}")'):
+                if unique:
+                    keys = [row[2] for row in db.execute(f'PRAGMA index_info("{index_name}")')]
+                    if keys == [fromcol]:
+                        unique_target = True
+                        break
+            card = '0..1' if unique_target else '0..*'
+            relation = 'one to optional one' if unique_target else 'one to many'
+            lines.append(f'"{ix}_{to}" -> "{ix}_{table}" [label="{relation}",taillabel="1",headlabel="{card}",labeldistance=1.5];')
 # Logical relationships across databases (not enforced by SQLite foreign keys)
 lines.extend([
 '"1_challenges" -> "2_player_challenge_status" [style=dashed,color="#B27B2D",label="challenge_id (logical)"];',
@@ -73,7 +83,8 @@ for label,db in DBS.items():
                    'solution_explanation':'Explanation presented after final failed attempt',
                    'submitted_sql':'Submitted SQL audit history, stored on this device',
                    'avatar_choice':'Gabo (boy) or Jodi (girl)',
-                   'note_summary':'Fictional administrative note, not private correspondence'}.get(name,'')
+                   'note_summary':'Fictional administrative note, not private correspondence',
+                   'registry_id':'Stable person reference (registry primary key or child foreign key)'}.get(name,'')
             parts.append(f'| `{name}` | `{dtype}` | {key} | {"No" if pk or notnull else "Yes"} | {notes} |')
         parts.append('')
     parts.append('')
@@ -83,10 +94,11 @@ parts.extend([
 '- `challenge_attempts.challenge_id` → `content.challenges.challenge_id`: N:1; checked by the Dart service, not a SQLite FK.\n',
 '- `player_progress.chapter_id` → `content.chapters.chapter_id`: N:1; checked by the Dart service, not a SQLite FK.\n',
 '- Practice dataset is intentionally independent from player state: learner SELECT cannot mutate saves.\n',
+'- Within practice.sqlite, `students.registry_id` and `archived_student_records.registry_id` both have enforced FKs to `student_registry.registry_id`; this corrects the disconnected subgraphs in the previous ERD.\n',
 '## Normalization summary\n',
 '1. **1NF:** atomic columns and unique row identifiers; `enrollments` links student + subject rather than repeating subjects on `students`.\n',
 '2. **2NF:** composite-key `player_challenge_status` stores facts about that full player–challenge pair.\n',
-'3. **3NF:** lessons refer to chapters, challenges refer to lessons, and current student names are not repeated in enrollments; archived cases and administrative notes are separate entities.\n',
+'3. **3NF:** lesson/chapter and support/archive relationships are key-based. `student_registry` provides a shared identity for current and archived records. The repeated name columns in student snapshots are an **intentional denormalization**, retained to preserve existing teaching queries.\n',
 '4. **Derived summaries:** `player_progress` deliberately caches chapter totals and status, updated atomically by the game engine for fast progress display. This is a documented denormalization.\n',
 '5. **Expected results:** `expected_result_json` is structured answer data for evaluation; storing JSON in content is a deliberate design tradeoff for fixed lessons, not a dynamic learner entity.\n',
 ])

@@ -7,27 +7,55 @@ INSERT INTO programs (program_id, program_code, program_name, department) VALUES
   (3, 'BSIS', 'Bachelor of Science in Information Systems', 'College of Computer Studies'),
   (4, 'BSBA', 'Bachelor of Science in Business Administration', 'College of Business');
 
-INSERT INTO students (student_id, first_name, last_name, program_id, year_level, city) VALUES
-  (1, 'Maria', 'Santos', 1, 3, 'Imus'),
-  (2, 'Juan', 'Dela Cruz', 1, 2, 'Bacoor'),
-  (3, 'Angela', 'Reyes', 2, 3, 'Kawit'),
-  (4, 'Paolo', 'Garcia', 1, 1, 'Silang'),
-  (5, 'Bea', 'Mendoza', 3, 3, 'Imus'),
-  (6, 'Carlo', 'Bautista', 2, 2, 'General Trias'),
-  (7, 'Katrina', 'Villanueva', 1, 3, 'Dasmarinas'),
-  (8, 'Miguel', 'Ramos', 4, 4, 'Bacoor'),
-  (9, 'Sofia', 'Aquino', 2, 1, 'Tagaytay'),
-  (10, 'Rafael', 'Castillo', 1, 2, 'Kawit'),
-  (11, 'Isabel', 'Navarro', 3, 4, 'Imus'),
-  (12, 'Jose', 'Pascual', 4, 3, 'Silang'),
-  (13, 'Hannah', 'Soriano', 2, 2, 'General Trias'),
-  (14, 'Luis', 'Torres', 1, 4, 'Dasmarinas'),
-  (15, 'Camille', 'Salazar', 3, 1, 'Bacoor'),
-  (16, 'Daniel', 'Flores', 2, 3, 'Tagaytay'),
-  (17, 'Patricia', 'Lim', 4, 2, 'Kawit'),
-  (18, 'Andrei', 'Domingo', 1, 1, 'Imus'),
-  (19, 'Nicole', 'Valdez', 3, 2, 'Silang'),
-  (20, 'Gabriel', 'Cruz', 2, 4, 'General Trias');
+-- Unified identities: IDs 1-20 current, 21-25 historical.
+INSERT INTO student_registry (registry_id, first_name, last_name) VALUES
+  (1, 'Maria', 'Santos'),
+  (2, 'Juan', 'Dela Cruz'),
+  (3, 'Angela', 'Reyes'),
+  (4, 'Paolo', 'Garcia'),
+  (5, 'Bea', 'Mendoza'),
+  (6, 'Carlo', 'Bautista'),
+  (7, 'Katrina', 'Villanueva'),
+  (8, 'Miguel', 'Ramos'),
+  (9, 'Sofia', 'Aquino'),
+  (10, 'Rafael', 'Castillo'),
+  (11, 'Isabel', 'Navarro'),
+  (12, 'Jose', 'Pascual'),
+  (13, 'Hannah', 'Soriano'),
+  (14, 'Luis', 'Torres'),
+  (15, 'Camille', 'Salazar'),
+  (16, 'Daniel', 'Flores'),
+  (17, 'Patricia', 'Lim'),
+  (18, 'Andrei', 'Domingo'),
+  (19, 'Nicole', 'Valdez'),
+  (20, 'Gabriel', 'Cruz'),
+  (21, 'Eli', 'Santos'),
+  (22, 'Nina', 'Soriano'),
+  (23, 'Rico', 'Salcedo'),
+  (24, 'Lara', 'Mendoza'),
+  (25, 'Paolo', 'Reyes');
+
+INSERT INTO students (student_id, registry_id, first_name, last_name, program_id, year_level, city) VALUES
+  (1, 1, 'Maria', 'Santos', 1, 3, 'Imus'),
+  (2, 2, 'Juan', 'Dela Cruz', 1, 2, 'Bacoor'),
+  (3, 3, 'Angela', 'Reyes', 2, 3, 'Kawit'),
+  (4, 4, 'Paolo', 'Garcia', 1, 1, 'Silang'),
+  (5, 5, 'Bea', 'Mendoza', 3, 3, 'Imus'),
+  (6, 6, 'Carlo', 'Bautista', 2, 2, 'General Trias'),
+  (7, 7, 'Katrina', 'Villanueva', 1, 3, 'Dasmarinas'),
+  (8, 8, 'Miguel', 'Ramos', 4, 4, 'Bacoor'),
+  (9, 9, 'Sofia', 'Aquino', 2, 1, 'Tagaytay'),
+  (10, 10, 'Rafael', 'Castillo', 1, 2, 'Kawit'),
+  (11, 11, 'Isabel', 'Navarro', 3, 4, 'Imus'),
+  (12, 12, 'Jose', 'Pascual', 4, 3, 'Silang'),
+  (13, 13, 'Hannah', 'Soriano', 2, 2, 'General Trias'),
+  (14, 14, 'Luis', 'Torres', 1, 4, 'Dasmarinas'),
+  (15, 15, 'Camille', 'Salazar', 3, 1, 'Bacoor'),
+  (16, 16, 'Daniel', 'Flores', 2, 3, 'Tagaytay'),
+  (17, 17, 'Patricia', 'Lim', 4, 2, 'Kawit'),
+  (18, 18, 'Andrei', 'Domingo', 1, 1, 'Imus'),
+  (19, 19, 'Nicole', 'Valdez', 3, 2, 'Silang'),
+  (20, 20, 'Gabriel', 'Cruz', 2, 4, 'General Trias');
 
 INSERT INTO subjects (subject_id, subject_code, subject_name, units) VALUES
   (1, 'CS101', 'Introduction to Programming', 3),
@@ -86,12 +114,12 @@ INSERT INTO enrollments (enrollment_id, student_id, subject_id, semester, school
 -- Fictional archival entries used by Chapters 2 and 3.
 -- Eli's private letter is a story artifact, NOT a database row.
 INSERT INTO archived_student_records
-  (archive_id, first_name, last_name, school_year, enrollment_status, scholarship_review) VALUES
-  (101, 'Eli', 'Santos', '2024-2025', 'withdrawn', 'pending'),
-  (102, 'Nina', 'Soriano', '2024-2025', 'withdrawn', 'denied'),
-  (103, 'Rico', 'Salcedo', '2024-2025', 'withdrawn', 'pending'),
-  (104, 'Lara', 'Mendoza', '2024-2025', 'enrolled', 'approved'),
-  (105, 'Paolo', 'Reyes', '2024-2025', 'graduated', 'none');
+  (archive_id, registry_id, first_name, last_name, school_year, enrollment_status, scholarship_review) VALUES
+  (101, 21, 'Eli', 'Santos', '2024-2025', 'withdrawn', 'pending'),
+  (102, 22, 'Nina', 'Soriano', '2024-2025', 'withdrawn', 'denied'),
+  (103, 23, 'Rico', 'Salcedo', '2024-2025', 'withdrawn', 'pending'),
+  (104, 24, 'Lara', 'Mendoza', '2024-2025', 'enrolled', 'approved'),
+  (105, 25, 'Paolo', 'Reyes', '2024-2025', 'graduated', 'none');
 
 -- Teaching-only support and follow-up data. Historical status alone is not proof of misconduct.
 INSERT INTO support_requests (request_id, archive_id, request_date, request_type, request_status, note_code) VALUES

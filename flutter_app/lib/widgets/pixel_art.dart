@@ -11,7 +11,8 @@ class PixelSprite {
   final List<String> rows;
   final Map<String, Color> palette;
 
-  PixelSprite recolor(Map<String, Color> changes) => PixelSprite(rows, {...palette, ...changes});
+  PixelSprite recolor(Map<String, Color> changes) =>
+      PixelSprite(rows, {...palette, ...changes});
 }
 
 const _boyRows = [
@@ -53,20 +54,86 @@ const _girlRows = [
 ];
 
 class Sprites {
-  static const _base = {
-    'h': Color(0xFF2B1B17),
-    's': Color(0xFFE0A87C),
+  static const _faceDetails = {
     'e': Color(0xFF1A1A1A),
     'm': Color(0xFFB5523B),
     'c': Color(0xFFF4E8D0),
   };
+  static const _base = {
+    ..._faceDetails,
+    'h': Color(0xFF2B1B17),
+    's': Color(0xFFE0A87C),
+  };
 
-  static final boy = const PixelSprite(_boyRows, {..._base, 't': Color(0xFF3FA796)});
-  static final girl = const PixelSprite(_girlRows, {..._base, 't': Color(0xFFE8895C)});
+  static const boy = PixelSprite(
+    [
+      '.....hhhhhh.....',
+      '...hhhhhhhhh....',
+      '..hhhhrrrrhhh..',
+      '..hhrrrrrrrrhh..',
+      '..hssssssssssh..',
+      '.rhshhsssshhsh..',
+      '.rhssessssessh..',
+      'rrhssssssssssh..',
+      '..hhsssmmsssh...',
+      '...hhssssssh....',
+      '...hh.ssss.h....',
+      '..ttbtcccctbtt..',
+      '.tttbtcckctbttt.',
+      '.tttbtcckctbttt.',
+      '.ttcbtcckctbctt.',
+      '.tttbtcckctbttt.',
+    ],
+    {
+      ..._base,
+      't': Color(0xFF315962),
+      'r': Color(0xFFA32C3A),
+      'k': Color(0xFF24242A),
+      'b': Color(0xFF514854),
+    },
+  );
+  static const girl = PixelSprite(
+    [
+      '.....hhhhhh.....',
+      '...hhhhhhhhhh...',
+      '..hhhhhhhhhrhh..',
+      '..hyhhhhhhhahh..',
+      '..hhhshsshshbh..',
+      '..hhsssssssshh..',
+      '..hhsesssseshh..',
+      '..hhsssssssshh..',
+      '..hhhssmmsshhh..',
+      '..hhhhsssshhhh..',
+      '..hhhh.ss.hhhh..',
+      '...tbccssccbt...',
+      '..ttbtcccctbtt..',
+      '.tttbttrrttbttt.',
+      '.tttbtrrrrtbttt.',
+      '.tttbttrrttbttt.',
+    ],
+    {
+      ..._base,
+      't': Color(0xFF315962),
+      'r': Color(0xFFAC3541),
+      'a': Color(0xFF539EC4),
+      'y': Color(0xFFFFCF4C),
+      'b': Color(0xFF514854),
+    },
+  );
 
   // Supporting characters (recoloured variants of the same shapes).
-  static final ateLiza = girl.recolor({'t': const Color(0xFF8E6BBF), 'h': const Color(0xFF3A2433)});
-  static final kuyaMigs = boy.recolor({'t': const Color(0xFFE5C25A), 'h': const Color(0xFF1B1B26), 's': const Color(0xFFC98F63)});
+  static const ateLiza = PixelSprite(_girlRows, {
+    ..._faceDetails,
+    's': Color(0xFFE0A87C),
+    't': Color(0xFF8E6BBF),
+    'h': Color(0xFF3A2433),
+  });
+  static const kuyaMigs = PixelSprite(_boyRows, {
+    ..._faceDetails,
+    't': Color(0xFFE5C25A),
+    'h': Color(0xFF1B1B26),
+    's': Color(0xFFC98F63),
+  });
 
   static PixelSprite forAvatar(String avatar) => avatar == 'girl' ? girl : boy;
 }
@@ -87,7 +154,10 @@ class _SpritePainter extends CustomPainter {
         final color = sprite.palette[line[x]];
         if (color == null) continue;
         paint.color = color;
-        canvas.drawRect(Rect.fromLTWH(x * cell, y * cell, cell + 0.5, cell + 0.5), paint);
+        canvas.drawRect(
+          Rect.fromLTWH(x * cell, y * cell, cell + 0.5, cell + 0.5),
+          paint,
+        );
       }
     }
   }
@@ -97,7 +167,12 @@ class _SpritePainter extends CustomPainter {
 }
 
 class PixelPortrait extends StatelessWidget {
-  const PixelPortrait({super.key, required this.sprite, this.size = 96, this.selected = false});
+  const PixelPortrait({
+    super.key,
+    required this.sprite,
+    this.size = 96,
+    this.selected = false,
+  });
   final PixelSprite sprite;
   final double size;
   final bool selected;
@@ -109,7 +184,10 @@ class PixelPortrait extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         color: AppColors.wall,
-        border: Border.all(color: selected ? AppColors.accent : AppColors.paper, width: 3),
+        border: Border.all(
+          color: selected ? AppColors.accent : AppColors.paper,
+          width: 3,
+        ),
       ),
       child: CustomPaint(painter: _SpritePainter(sprite)),
     );
@@ -141,7 +219,10 @@ class _LabPainter extends CustomPainter {
 
     void r(double x, double y, double w, double h, int argb) {
       paint.color = Color(argb);
-      canvas.drawRect(Rect.fromLTWH(ox + x * s, oy + y * s, w * s + 0.5, h * s + 0.5), paint);
+      canvas.drawRect(
+        Rect.fromLTWH(ox + x * s, oy + y * s, w * s + 0.5, h * s + 0.5),
+        paint,
+      );
     }
 
     // Wall and floor

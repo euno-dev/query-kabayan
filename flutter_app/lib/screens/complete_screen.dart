@@ -46,7 +46,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
     showDialog<void>(context: context, builder: (c) => Dialog(
       backgroundColor: AppColors.ink,
       child: SizedBox(width: 680, height: 565,
-        child: PixelPanel(color: AppColors.ink, borderColor: AppColors.accent,
+        child: PixelPanel(color: AppColors.ink,
           child: Column(children: [
             Row(children: [
               Expanded(child: Text('ALL TWENTY INVESTIGATIONS', style: titleStyle(size: 23))),
@@ -74,7 +74,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
     final p = _progress;
     return Stack(children: [
       const GameBackground('memorial'),
-      Container(color: const Color(0x8E18162C)),
+      Container(color: const Color(0x8E18242B)),
       Positioned(top: 35, left: 0, right: 0,
         child: Column(children: [
           Text('CASE CLOSED  •  A PROMISE CONTINUES', style: titleStyle(size: 22)),
@@ -82,7 +82,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
           Text('The Records We Leave Behind', style: titleStyle(size: 48)),
         ])),
       Positioned(top: 143, left: 75, right: 75, bottom: 85,
-        child: PixelPanel(color: const Color(0xF01D2038), borderColor: AppColors.accent,
+        child: PixelPanel(color: AppColors.wall,
           padding: const EdgeInsets.all(22),
           child: Row(children: [
             Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -90,7 +90,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
               Expanded(child: Center(child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(color: AppColors.paper,
-                  border: Border.all(color: AppColors.accent, width: 2)),
+                  border: Border.all(color: AppColors.rule)),
                 child: Image.asset('assets/art/story/friends_photo.png', fit: BoxFit.contain,
                   filterQuality: FilterQuality.none,
                   errorBuilder: (_, __, ___) => const Text('DAVSU FRIENDS PHOTO'))))),
@@ -99,7 +99,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
                 style: TextStyle(color: AppColors.accent, fontSize: 18, fontStyle: FontStyle.italic)),
             ])),
             const SizedBox(width: 24),
-            Expanded(flex: 5, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(flex: 5, child: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('For Eli', style: titleStyle(size: 35)),
               const SizedBox(height: 11),
               const Text('Twenty investigations brought the friends closer to the truth. '
@@ -110,7 +110,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
               const Text('Gabo, Jodi and Miguel choose to carry his promise forward—'
                 'not by rewriting the past, but by showing up for the next student who needs help.',
                 style: TextStyle(color: AppColors.paper, height: 1.35, fontSize: 18)),
-              const Spacer(),
+              const SizedBox(height: 14),
               if (_error != null) Text(_error!, style: const TextStyle(color: AppColors.error)),
               if (p == null && _error == null) const LinearProgressIndicator(color: AppColors.accent),
               if (p != null) ...[
@@ -123,7 +123,7 @@ class _CompleteScreenState extends State<CompleteScreen> {
                 OutlinedButton.icon(onPressed: _allScores, icon: const Icon(Icons.list_alt),
                   label: const Text('VIEW MISSION SCORES')),
               ],
-            ])),
+            ]))),
           ]),
         )),
       Positioned(left: 478, width: 324, bottom: 22,

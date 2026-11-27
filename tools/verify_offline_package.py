@@ -36,6 +36,14 @@ for mission, statement, expected_json in content.execute('SELECT challenge_id,so
     assert Counter(tuple(row) for row in rows)==Counter(tuple(row) for row in expected['rows']),f'Mission {mission}: actual answer rows differ'
     if expected.get('ordered'):
         assert rows==expected['rows'],f'Mission {mission}: ordering differs'
+for mission, example, expected_json in content.execute(
+        'SELECT challenge_id,example_sql,expected_result_json FROM challenges JOIN lessons USING(lesson_id)'):
+    result = practice.execute(example)
+    expected = json.loads(expected_json)
+    same_columns = [column[0] for column in result.description] == expected['columns']
+    same_rows = Counter(result.fetchall()) == Counter(tuple(row) for row in expected['rows'])
+    assert not (same_columns and same_rows), f'Mission {mission}: lesson example supplies the answer'
+ok('All 20 lesson examples execute and produce a different result from the assignment')
 practice.close()
 content.close()
 ok('Five chapters, 20 lessons, 20 challenges; all 20 wrapped worker-style SQL solutions match')

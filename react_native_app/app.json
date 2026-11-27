@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "Query, Kabayan!",
+    "slug": "query-kabayan-native",
+    "version": "1.0.0",
+    "orientation": "landscape",
+    "icon": "./branding/query_kabayan.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#18242B",
+    "android": {
+      "package": "com.querykabayan.reactnative",
+      "adaptiveIcon": {
+        "foregroundImage": "./branding/query_kabayan_foreground.png",
+        "backgroundColor": "#18242B"
+      },
+      "softwareKeyboardLayoutMode": "resize",
+      "allowBackup": false
+    },
+    "plugins": [["expo-audio", {
+      "microphonePermission": false,
+      "recordAudioAndroid": false
+    }], "expo-asset", "expo-font", "expo-sqlite"]
+  }
+}
