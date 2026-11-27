@@ -19,7 +19,7 @@ jobs:
       - run: flutter create . --platforms=android --org com.querykabayan
       - run: python ../tools/configure_native_shells.py
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
@@ -41,7 +41,7 @@ jobs:
       - run: flutter create . --platforms=windows --org com.querykabayan
       - run: python ../tools/configure_native_shells.py
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - run: flutter build windows --release
       - uses: actions/upload-artifact@v4

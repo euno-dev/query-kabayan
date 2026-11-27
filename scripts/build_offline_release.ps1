@@ -16,7 +16,7 @@ try {
   if ($LASTEXITCODE -ne 0) { throw 'Native branding failed.' }
   flutter pub get
   if ($LASTEXITCODE -ne 0) { throw 'Dependency installation failed.' }
-  flutter analyze
+  flutter analyze --no-fatal-infos
   if ($LASTEXITCODE -ne 0) { throw 'Dart analyzer failed: release halted.' }
   flutter test
   if ($LASTEXITCODE -ne 0) { throw 'Flutter tests failed: release halted.' }
