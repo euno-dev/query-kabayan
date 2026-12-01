@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { setVisibilityAsync } from 'expo-navigation-bar';
@@ -67,15 +67,15 @@ export default function App() {
     game?.progress().then(setRecords).catch(e => setError(e.message));
     setStage('home');
   }
+  const backToTitle = useEffectEvent(() => {
+    if (stage === 'home') return false;
+    home();
+    return true;
+  });
   useEffect(() => {
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (dialog) { setDialog(null); return true; }
-      if (stage === 'home') return false;
-      home();
-      return true;
-    });
+    const back = BackHandler.addEventListener('hardwareBackPress', () => backToTitle());
     return () => back.remove();
-  }, [dialog, stage, game]);
+  }, []);
   async function openSetup(restart = false) {
     if (busy || !game) return;
     sound();

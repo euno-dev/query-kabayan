@@ -1026,12 +1026,12 @@ class _MissionScreenState extends State<MissionScreen>
                       ),
                     ),
                     Positioned(
-                      left: 105,
-                      right: 103,
-                      top: 29,
+                      left: 89,
+                      right: 89,
+                      top: 21,
                       height: math.min(
-                        437.0,
-                        math.max(80.0, bounds.maxHeight - 29),
+                        552.0,
+                        math.max(80.0, bounds.maxHeight - 21),
                       ),
                       child: ClipRect(
                         child: FadeTransition(

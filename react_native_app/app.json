@@ -12,7 +12,7 @@
       "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./branding/query_kabayan_foreground.png",
-        "backgroundColor": "#18242B"
+        "backgroundColor": "#00000000"
       },
       "softwareKeyboardLayoutMode": "resize",
       "allowBackup": false

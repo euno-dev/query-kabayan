@@ -343,7 +343,7 @@ class _StoryScreenState extends State<StoryScreen> {
     'eli_library_shelf': {'eli': .70},
     'folder_handoff': {'eli': .28, 'miguel_santos': .74},
     'lab_photo': {'gabo': .36, 'jodi': .51, 'miguel_santos': .67},
-    'letter_opening': {'gabo': .24, 'miguel_santos': .51, 'jodi': .78},
+    'letter_opening': {'gabo': .82, 'miguel_santos': .40, 'jodi': .16},
     'morning_memorial': {'gabo': .25, 'jodi': .43, 'miguel_santos': .64},
     'plaza_photo': {'eli': .44, 'gabo': .59, 'jodi': .76, 'miguel_santos': .24},
     'printer_forms': {'eli': .20, 'gabo': .46, 'jodi': .66},
@@ -432,7 +432,7 @@ class _StoryScreenState extends State<StoryScreen> {
     final speaking = beat.who != 'n' && !paper;
     final bodyInk = paper ? const Color(0xFF24313A) : AppColors.paper;
     final accentInk = paper ? AppColors.uniformTeal : AppColors.seafoam;
-    final panelHeight = beat.choices.isNotEmpty ? (speaking ? 310.0 : 256.0) : (speaking ? 208.0 : (paper ? 196.0 : 166.0));
+    final panelHeight = beat.choices.isNotEmpty ? 310.0 : (paper ? 196.0 : 208.0);
     final actor = _characterFor(beat.who);
     final illustrated = eligibleArt != null && fullScene && !beat.folderCloseUp
         ? _blocking[sceneName] ?? const <String, double>{}
@@ -523,7 +523,8 @@ class _StoryScreenState extends State<StoryScreen> {
       if (speaking)
         Positioned(left: speakerX.clamp(bubbleLeft + 30, bubbleLeft + bubbleWidth - 30) - 12, bottom: bubbleBottom + panelHeight,
           width: 24, height: 20, child: const CustomPaint(painter: _SpeechTail())),
-      if (!phone) Positioned(bottom: speaking ? bubbleBottom : (paper ? 12 : 0),
+      if (!phone) Positioned(bottom: paper ? 12 : bubbleBottom,
+        key: const ValueKey('story-text-panel'),
         left: speaking ? bubbleLeft : (paper ? 140 : 0),
         right: speaking ? null : (paper ? 140 : 0),
         width: speaking ? bubbleWidth : null, height: panelHeight,

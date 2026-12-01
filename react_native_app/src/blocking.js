@@ -13,7 +13,7 @@ export const blocking = {
     'eli_library_shelf': {'eli': .70},
     'folder_handoff': {'eli': .28, 'miguel_santos': .74},
     'lab_photo': {'gabo': .36, 'jodi': .51, 'miguel_santos': .67},
-    'letter_opening': {'gabo': .24, 'miguel_santos': .51, 'jodi': .78},
+    'letter_opening': {'gabo': .82, 'miguel_santos': .40, 'jodi': .16},
     'morning_memorial': {'gabo': .25, 'jodi': .43, 'miguel_santos': .64},
     'plaza_photo': {'eli': .44, 'gabo': .59, 'jodi': .76, 'miguel_santos': .24},
     'printer_forms': {'eli': .20, 'gabo': .46, 'jodi': .66},

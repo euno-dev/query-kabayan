@@ -5,6 +5,28 @@ import 'package:query_kabayan/story_data.dart';
 import 'package:query_kabayan/widgets/staged_portrait.dart';
 
 void main() {
+  testWidgets('opening narration and speech panels share the same vertical bounds',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(playerName: 'Gabo', avatar: 'boy', onDone: () {}),
+    ));
+
+    final panel = find.byKey(const ValueKey('story-text-panel'));
+    final narration = tester.getRect(panel);
+    await tester.tapAt(const Offset(40, 40));
+    await tester.pump();
+    await tester.tapAt(const Offset(40, 40));
+    await tester.pump();
+
+    final speech = tester.getRect(panel);
+    expect(narration.height, 208);
+    expect(speech.top, narration.top);
+    expect(speech.bottom, narration.bottom);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('Eli’s letter uses full-screen scene artwork on each letter beat',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1280, 720));
