@@ -2,7 +2,7 @@
     <application
         android:label="Query, Kabayan!"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@drawable/query_kabayan_icon_foreground">
         <activity
             android:screenOrientation="landscape"
             android:name=".MainActivity"

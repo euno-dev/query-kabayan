@@ -160,7 +160,7 @@ const Map<int, List<StoryBeat>> storyBeats = {
     StoryBeat("n", "Liza opens the archive. Cara needs a key for the stamps on her copy: one of each review label, even if a hundred students have the same one."),
   ],
   6: [
-    StoryBeat("n", "Four review stamps appear. Liza opens the enrollment ledger beside them and points out three withdrawals: Eli, Nina and Rico.", scene: "library_day", sceneArt: "archive_ledger", solemn: true),
+    StoryBeat("n", "Four review stamps appear. Liza opens the enrollment list on the laptop and points out three withdrawals: Eli, Nina and Rico.", scene: "library_day", sceneArt: "archive_ledger", solemn: true),
     StoryBeat("f", "Tatlo pala sila. Si Nina, ’di ba katabi natin sa tutoring?"),
     StoryBeat("m", "Kasama ni Eli si Rico sa student lounge pagkatapos ng afternoon classes."),
     StoryBeat("c", "May old volunteer sign-up pa ako. Nandun si Nina; tumulong din si Rico mag-ayos ng chairs."),

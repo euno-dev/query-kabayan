@@ -287,8 +287,13 @@ UPDATE challenges SET title='Mission 19: Build an evidence summary',
 
 UPDATE lessons SET title='Present the final case finding',
   concept='Integrative SELECT',
-  lesson_text='Combine identity, document type and date. Check the projected fields against the evidence the reader needs.',
-  example_sql='SELECT request_date,request_status FROM support_requests WHERE archive_id=104 ORDER BY request_date' WHERE lesson_id=20;
+  lesson_text='An integrative SELECT answers one question using several clauses. Start with the registry row. Join archived_student_records on registry_id, then case_notes on archive_id. Use WHERE to keep the chosen student and note type. Select the four fields the reader needs, and sort by note date with note ID as a tie-breaker. This example returns Nina Soriano’s September 3 follow-up about a document checklist.',
+  example_sql='SELECT r.first_name, r.last_name, n.note_date, n.note_summary
+FROM student_registry r
+JOIN archived_student_records a ON a.registry_id = r.registry_id
+JOIN case_notes n ON n.archive_id = a.archive_id
+WHERE r.registry_id = 22 AND n.note_type = ''follow_up''
+ORDER BY n.note_date, n.note_id' WHERE lesson_id=20;
 
 UPDATE challenges SET title='Mission 20: Present the final case finding',
   briefing='Liza asks for the final documented action before the friends open the envelope.',

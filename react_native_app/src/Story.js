@@ -19,6 +19,9 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
   const [count, setCount] = useState(0);
   const [menu, setMenu] = useState(null);
   const [choices, setChoices] = useState({});
+  const [savingChoice, setSavingChoice] = useState(false);
+  const [choiceError, setChoiceError] = useState(false);
+  const choicePending = useRef(false);
   const beats = recap ? [
     {who: 'n', text: 'PREVIOUSLY AT DAVSU — The investigation continues.'},
     {who: 'n', text: story.recaps[chapter]},
@@ -36,8 +39,8 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
   const choice = choices[index];
   const options = beat.choices ?? [];
   const reveal = instant || phone || count >= line.length;
-  const height = options.length ? (speaking ? 310 : 256) : speaking ? 208 : paper ? 196 : 166;
-  const bottom = speaking ? 24 : paper ? 12 : 0;
+  const height = options.length ? 310 : paper ? 196 : 208;
+  const bottom = paper ? 12 : 24;
   const names = { p: avatar === 'girl' ? 'Jodi' : 'Gabo', f: avatar === 'girl' ? 'Gabo' : 'Jodi',
     m: 'Miguel', l: 'Ms. Liza', h: 'Eli (memory)', e: 'Eli (letter)',
     c: 'Cara', a: 'Aling Nene', v: 'First-year student' };
@@ -63,9 +66,20 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
     else { setCount(0); setIndex(index + 1); }
   }
   async function choose(option) {
-    if (option.photoFaceUp != null) await savePhoto(option.photoFaceUp);
-    sound();
-    setChoices(previous => ({...previous, [index]: option}));
+    if (choicePending.current) return;
+    choicePending.current = true;
+    setSavingChoice(true);
+    setChoiceError(false);
+    try {
+      if (option.photoFaceUp != null) await savePhoto(option.photoFaceUp);
+      sound();
+      setChoices(previous => ({...previous, [index]: option}));
+    } catch {
+      setChoiceError(true);
+    } finally {
+      choicePending.current = false;
+      setSavingChoice(false);
+    }
   }
   const hasPortrait = stage.slots.some(Boolean);
   const face = stage.active === stage.slots[0] ? .17 : stage.active === stage.slots[1] ? .83
@@ -105,7 +119,9 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
             <Pressable onPress={advance}><Label size={speaking ? 25 : 19} color={paper ? C.ink : C.paper}
               style={{lineHeight: speaking ? 32 : 25}}>{reveal ? text : line.slice(0, count).join('')}</Label></Pressable>
             {reveal && !choice && options.map(option =>
-              <Button key={option.label} style={{alignItems: 'flex-start', marginTop: 7}} onPress={() => choose(option)}>{option.label}</Button>)}
+              <Button key={option.label} style={{alignItems: 'flex-start', marginTop: 7}}
+                onPress={savingChoice ? null : () => choose(option)}>{option.label}</Button>)}
+            {choiceError && <Label color={C.coral} size={16}>Couldn’t save your choice. Tap an option to try again.</Label>}
             {choice && <View style={{paddingTop: 10}}>
               <Label color={C.sea}>Your choice: {choice.label}</Label><Label>{choice.response}</Label>
             </View>}

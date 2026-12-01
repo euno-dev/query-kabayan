@@ -1,5 +1,5 @@
-import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useEffectEvent } from 'react';
+import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { backgrounds, portraits } from './assets';
 import { fitPortrait } from './portraitGeometry';
 
@@ -44,6 +44,14 @@ export function Portrait({ name, expression = 'neutral', right, active = true, s
   </View>;
 }
 export function Overlay({ title, close, children }) {
+  const closeFromBack = useEffectEvent(close);
+  useEffect(() => {
+    const back = BackHandler.addEventListener('hardwareBackPress', () => {
+      closeFromBack();
+      return true;
+    });
+    return () => back.remove();
+  }, []);
   return <View style={[fill, styles.scrim]}>
     <View style={styles.modal} accessibilityViewIsModal>
       <View style={styles.modalTitle}>

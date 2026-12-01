@@ -69,7 +69,7 @@ export default function Mission({ game, index, exit, next, settings, keyboard, s
   </View>;
   return <View style={fill}>
     <Art name="workstation_pov" />
-    <View style={[keyboard ? box(0, 0, 1280, stageHeight) : box(104, 28, 1072, 439), local.monitor]}>
+    <View style={[keyboard ? box(0, 0, 1280, stageHeight) : box(89, 21, 1102, 552), local.monitor]}>
       <View style={[local.toolbar, keyboard && {display: 'none'}]}>
         <Button plain onPress={exit}>← Title</Button>
         <Button plain onPress={openCase}>Case file</Button>
