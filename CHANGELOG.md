@@ -1,5 +1,14 @@
 # Changelog
 
+## Story artwork and dialogue update
+
+- Standardized story illustrations on the 1312 × 738 pixel canvas used by Eli’s letter scene. Matched scene grading across Flutter and React Native and removed the blanket story-background dimming.
+- Restored the supplied Archive Ledger composition and the two Chapter 17 library pairings. The paired portraits and room share one pixel grid.
+- Matched Miguel’s portrait lighting to Jodi’s across existing expressions and restored his longer chestnut curls in the canteen scene.
+- Moved the rainy courtyard table under cover, clarified the lounge desk edge and floor, and enlarged the purple textbook beside the keyboard.
+- Refined Jodi’s First Visitor artwork, restored Eli’s memorial portrait, and synchronized the corrected group-photo and story artwork across both clients.
+- Anchored narration to the bottom of the story stage and kept regular speech aligned with its top edge.
+
 ## v0.5 - the Flutter client code, actually run
 
 No behavior changes. A Dart SDK turned out to be obtainable in the sandbox, so the non-widget Dart code could finally be verified for real.

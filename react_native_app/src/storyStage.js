@@ -1,6 +1,6 @@
 import { blocking } from './blocking.js';
 
-const cheerful = new Set(['archive_ledger', 'roster_lab', 'admin_queue', 'corridor_bench',
+const cheerful = new Set(['roster_lab', 'admin_queue', 'corridor_bench',
   'classroom_clipboard', 'plaza_photo', 'folder_handoff']);
 const boundary = (beats, i) => beats[i].scene || beats[i].sceneArt ||
   beats[i].memory !== beats[i - 1].memory || beats[i].chatSender || beats[i - 1].chatSender ||

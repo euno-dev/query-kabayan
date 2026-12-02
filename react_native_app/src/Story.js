@@ -7,6 +7,27 @@ import story from './story.json';
 import { Art, box, Button, C, fill, Label, Overlay, Portrait, styles } from './ui';
 
 const heights = { cara_dela_cruz: 75, gabo: 62, jodi: 76, eli: 56, miguel_santos: 62, ms_liza_reyes: 71, aling_nene: 68 };
+// Keep brightness, contrast, and saturation in sync with Flutter's scene_grade.dart.
+const sceneGrades = {
+  archive_ledger: [1.02, .96, .90],
+  campus_day: [.99, .96, .94],
+  canteen_help: [.98, .97, .92],
+  classroom_clipboard: [1, .97, .84],
+  courtyard_folder: [1.08, .93, 1],
+  folder_string: [1.03, .95, .91],
+  library_day: [.99, .97, .93],
+  morning_memorial: [1.01, .97, .94],
+  rainy_courtyard: [1.05, 1.02, 1.07],
+  rainy_lab: [1.04, .97, 1],
+  roster_lab: [1, .97, .91],
+};
+function sceneFilter(key) {
+  const grade = sceneGrades[key];
+  if (!grade) return undefined;
+  const [brightness, contrast, saturate] = grade;
+  return {filter: [{brightness}, {contrast}, {saturate}]};
+}
+
 const locations = {
   story_lab: 'Computer lab', campus_day: 'Main campus', campus_night: 'Evening campus',
   canteen_day: 'Canteen', classroom_day: 'Classroom', library_day: 'Library',
@@ -39,8 +60,8 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
   const choice = choices[index];
   const options = beat.choices ?? [];
   const reveal = instant || phone || count >= line.length;
-  const height = options.length ? 310 : paper ? 196 : 208;
-  const bottom = paper ? 12 : 24;
+  const height = options.length ? (speaking ? 310 : 334) : paper ? 196 : speaking ? 208 : 232;
+  const bottom = paper ? 12 : speaking ? 24 : 0;
   const names = { p: avatar === 'girl' ? 'Jodi' : 'Gabo', f: avatar === 'girl' ? 'Gabo' : 'Jodi',
     m: 'Miguel', l: 'Ms. Liza', h: 'Eli (memory)', e: 'Eli (letter)',
     c: 'Cara', a: 'Aling Nene', v: 'First-year student' };
@@ -91,12 +112,12 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
   while (chatStart > 0 && beats[chatStart - 1].chatSender) chatStart--;
 
   return <View style={fill}>
-    <Art name={stage.background} />
-    <View style={[fill, {backgroundColor: '#18242b44'}]} />
+    <Art name={stage.background} style={sceneFilter(stage.background)} />
     {stage.art && (stage.fullScene
-      ? <Art source={cards[stage.art]} />
+      ? <Art source={cards[stage.art]} style={sceneFilter(stage.art)} />
       : <View style={[box(300, 45, 680, 720 - height - 65), {backgroundColor: '#e3d8c2', padding: 7}]}>
-          <Image source={cards[stage.art]} resizeMode="contain" style={{width: '100%', height: '100%'}} />
+          <Image source={cards[stage.art]} resizeMode="contain"
+            style={[{width: '100%', height: '100%'}, sceneFilter(stage.art)]} />
         </View>)}
     {stage.slots.map((name, slot) => {
       if (!name) return null;

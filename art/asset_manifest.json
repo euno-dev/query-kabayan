@@ -143,8 +143,8 @@
     "eli_library_shelf": "story/eli_library_shelf.png",
     "keyboard_print": "story/keyboard_print.png",
     "saved_seat": "story/saved_seat.png",
-    "folder_string": "story/folder_string.png",
-    "first_visitor": "story/first_visitor.png",
+    "folder_string": "story/folder_string_refined.png",
+    "first_visitor": "story/first_visitor_refined.png",
     "friends_photo": "story/friends_photo.png",
     "eli_reflection": "story/eli_reflection.png",
     "stage_cara_neutral": "staged/cara_neutral.png",
@@ -183,7 +183,9 @@
     "lab_photo": "story/lab_photo.png",
     "roster_lab": "story/roster_lab.png",
     "classroom_clipboard": "story/classroom_clipboard.png",
-    "archive_ledger": "story/archive_ledger.png",
+    "archive_ledger": "story/archive_ledger_refined.png",
+    "library_folder_open": "story/library_folder_open.png",
+    "library_dates": "story/library_dates.png",
     "canteen_count": "story/canteen_count.png",
     "courtyard_folder": "story/courtyard_folder.png"
   }

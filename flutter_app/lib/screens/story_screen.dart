@@ -9,6 +9,7 @@ import '../asset_paths.dart';
 import '../audio_controller.dart';
 import '../theme.dart';
 import '../widgets/game_art.dart';
+import '../widgets/scene_grade.dart';
 import '../widgets/staged_portrait.dart';
 
 /// Scripted visual novel scenes. The SQL mission remains the authoritative
@@ -108,11 +109,11 @@ class _StoryScreenState extends State<StoryScreen> {
     _ => 'DAVSU • CAMPUS',
   };
 
-  String? get _sceneArt {
+  String? get _sceneArtKey {
     for (var i = _index; i >= 0; i--) {
       final beat = _beats[i];
       if (beat.memory != _beat.memory) break;
-      if (beat.sceneArt != null) return AssetPaths.card(beat.sceneArt!);
+      if (beat.sceneArt != null) return beat.sceneArt;
       if (beat.scene != null) break;
     }
     return null;
@@ -330,10 +331,11 @@ class _StoryScreenState extends State<StoryScreen> {
   // Horizontal eye positions in the authored 16:9 scene illustrations.
   static const _blocking = <String, Map<String, double>>{
     'saved_seat': {'eli': .35},
-    'folder_string': {'miguel_santos': .46},
-    'first_visitor': {'visitor': .82, 'jodi': .24, 'gabo': .46, 'miguel_santos': .64},
+    'folder_string': {'miguel_santos': .30},
+    'first_visitor': {'visitor': .85, 'jodi': .21, 'gabo': .35, 'miguel_santos': .48},
     'admin_queue': {'eli': .28, 'miguel_santos': .49},
-    'archive_ledger': {'cara_dela_cruz': .15, 'miguel_santos': .33, 'gabo': .50, 'jodi': .67, 'ms_liza_reyes': .84},
+    'archive_ledger': {'cara_dela_cruz': .18, 'miguel_santos': .34, 'gabo': .53, 'jodi': .68, 'ms_liza_reyes': .84},
+    'library_dates': {'jodi': .17, 'miguel_santos': .83},
     'canteen_count': {'aling_nene': .21, 'gabo': .45, 'jodi': .65, 'miguel_santos': .84},
     'canteen_help': {'eli': .59},
     'canteen_lunch': {'eli': .23, 'gabo': .40, 'jodi': .56, 'miguel_santos': .74},
@@ -422,17 +424,17 @@ class _StoryScreenState extends State<StoryScreen> {
     }
     final paper = beat.who == 'e';
     final insert = paper ? 'eli_reflection' : beat.illustration;
-    final candidate = insert == null ? _sceneArt : AssetPaths.card(insert);
-    const cheerfulArt = {'archive_ledger', 'roster_lab', 'admin_queue', 'corridor_bench',
+    final sceneName = insert ?? _sceneArtKey;
+    final candidate = sceneName == null ? null : AssetPaths.card(sceneName);
+    const cheerfulArt = {'roster_lab', 'admin_queue', 'corridor_bench',
       'classroom_clipboard', 'plaza_photo', 'folder_handoff'};
-    final sceneName = candidate?.split('/').last.split('.').first;
     final eligibleArt = _solemn && cheerfulArt.contains(sceneName)
         ? null : candidate;
     final fullScene = paper || insert == null || insert == 'eli_library_shelf';
     final speaking = beat.who != 'n' && !paper;
     final bodyInk = paper ? const Color(0xFF24313A) : AppColors.paper;
     final accentInk = paper ? AppColors.uniformTeal : AppColors.seafoam;
-    final panelHeight = beat.choices.isNotEmpty ? 310.0 : (paper ? 196.0 : 208.0);
+    final panelHeight = beat.choices.isNotEmpty ? (speaking ? 310.0 : 334.0) : (paper ? 196.0 : speaking ? 208.0 : 232.0);
     final actor = _characterFor(beat.who);
     final illustrated = eligibleArt != null && fullScene && !beat.folderCloseUp
         ? _blocking[sceneName] ?? const <String, double>{}
@@ -457,19 +459,18 @@ class _StoryScreenState extends State<StoryScreen> {
 
     final scene = Stack(children: [
       AnimatedSwitcher(duration: duration, child: SizedBox.expand(
-        key: ValueKey('${_background}-${beat.memory}'), child: GameBackground(_background))),
-      Container(decoration: const BoxDecoration(gradient: LinearGradient(
-        begin: Alignment.topCenter, end: Alignment.bottomCenter,
-        colors: [Color(0x6B18242B), Color(0x1118242B), Color(0x9A18242B)],
-        stops: [0, .50, 1],
-      ))),
+        key: ValueKey(_background),
+        child: gradeStoryArt(_background, GameBackground(_background)))),
       // A photo or letter is the focal point of the entire screen. Don't trap
       // it inside a tiny top-aligned widget with two portraits on top of it.
       if (fullScene && art != null)
         Positioned.fill(child: ClipRect(child: Transform.scale(
           scale: beat.folderCloseUp ? 2.2 : 1,
           alignment: const Alignment(0, .93),
-          child: Image.asset(art, fit: BoxFit.cover, filterQuality: FilterQuality.none),
+          child: gradeStoryArt(
+            sceneName,
+            Image.asset(art, fit: BoxFit.cover, filterQuality: FilterQuality.none),
+          ),
         )))
       else if (art != null)
         Positioned(top: 59, bottom: panelHeight + 24, left: 160, right: 160,
@@ -479,9 +480,15 @@ class _StoryScreenState extends State<StoryScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFE3D8C2),
               ),
-              child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Image.asset(art, fit: BoxFit.contain,
-                filterQuality: FilterQuality.none,
-                errorBuilder: (_, __, ___) => const Center(child: Text('MEMORY ARCHIVE'))))),
+              child: Center(child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: gradeStoryArt(
+                  sceneName,
+                  Image.asset(art, fit: BoxFit.contain,
+                    filterQuality: FilterQuality.none,
+                    errorBuilder: (_, __, ___) => const Center(child: Text('MEMORY ARCHIVE'))),
+                ),
+              )),
             )),
           ),
         ),
@@ -523,7 +530,7 @@ class _StoryScreenState extends State<StoryScreen> {
       if (speaking)
         Positioned(left: speakerX.clamp(bubbleLeft + 30, bubbleLeft + bubbleWidth - 30) - 12, bottom: bubbleBottom + panelHeight,
           width: 24, height: 20, child: const CustomPaint(painter: _SpeechTail())),
-      if (!phone) Positioned(bottom: paper ? 12 : bubbleBottom,
+      if (!phone) Positioned(bottom: paper ? 12 : speaking ? bubbleBottom : 0,
         key: const ValueKey('story-text-panel'),
         left: speaking ? bubbleLeft : (paper ? 140 : 0),
         right: speaking ? null : (paper ? 140 : 0),

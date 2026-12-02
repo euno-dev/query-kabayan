@@ -1,9 +1,10 @@
 export const blocking = {
     'saved_seat': {'eli': .35},
-    'folder_string': {'miguel_santos': .46},
-    'first_visitor': {'visitor': .82, 'jodi': .24, 'gabo': .46, 'miguel_santos': .64},
+    'folder_string': {'miguel_santos': .30},
+    'first_visitor': {'visitor': .85, 'jodi': .21, 'gabo': .35, 'miguel_santos': .48},
     'admin_queue': {'eli': .28, 'miguel_santos': .49},
-    'archive_ledger': {'cara_dela_cruz': .15, 'miguel_santos': .33, 'gabo': .50, 'jodi': .67, 'ms_liza_reyes': .84},
+    'archive_ledger': {'cara_dela_cruz': .18, 'miguel_santos': .34, 'gabo': .53, 'jodi': .68, 'ms_liza_reyes': .84},
+    'library_dates': {'jodi': .17, 'miguel_santos': .83},
     'canteen_count': {'aling_nene': .21, 'gabo': .45, 'jodi': .65, 'miguel_santos': .84},
     'canteen_help': {'eli': .59},
     'canteen_lunch': {'eli': .23, 'gabo': .40, 'jodi': .56, 'miguel_santos': .74},

@@ -337,9 +337,9 @@ const Map<int, List<StoryBeat>> storyBeats = {
     StoryBeat("f", "Ganyang-ganyan si Eli. Ayaw niyang makitang umaalis yung tao dahil malabo yung sign."),
     StoryBeat("p", "Alam na nating nag-apela siya.", mood: "thinking", gabo: "May petsa yung apela. May nakita ka bang sagot ng opisina?", jodi: "Ilang beses pala siyang bumalik. May nakasulat ba kung may nakausap siya?"),
     StoryBeat("l", "Babalikan ko yung checklist sa opisina. Ako na ang bahala. Dapat malinaw kung saan pupunta pagkatapos ng bawat hakbang."),
-    StoryBeat("n", "The light above the library desk hums, and Miguel finally opens the folder far enough to reveal pages covered in Eli’s small handwriting."),
-    StoryBeat("m", "May dates dito. Hindi ko malaman kung alin ang nauna."),
-    StoryBeat("f", "Check muna natin kung kanino yung mga follow-up. Baka napagpalit yung notes."),
+    StoryBeat("n", "The light above the library desk hums, and Miguel finally opens the folder far enough to reveal pages covered in Eli’s small handwriting.", sceneArt: "library_folder_open"),
+    StoryBeat("m", "May dates dito. Hindi ko malaman kung alin ang nauna.", sceneArt: "library_dates"),
+    StoryBeat("f", "Check muna natin kung kanino yung mga follow-up. Baka napagpalit yung notes.", sceneArt: "archive_ledger"),
   ],
   18: [
     StoryBeat("n", "Three dated follow-ups line up on the desk: Nina needed a checklist, Rico asked about the wait, Eli offered to help peers prepare forms.", scene: "library_day", solemn: true),

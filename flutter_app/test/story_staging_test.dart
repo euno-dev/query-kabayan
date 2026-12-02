@@ -5,7 +5,7 @@ import 'package:query_kabayan/story_data.dart';
 import 'package:query_kabayan/widgets/staged_portrait.dart';
 
 void main() {
-  testWidgets('opening narration and speech panels share the same vertical bounds',
+  testWidgets('narration reaches the bottom while keeping its top aligned with speech',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1280, 720));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -21,9 +21,10 @@ void main() {
     await tester.pump();
 
     final speech = tester.getRect(panel);
-    expect(narration.height, 208);
+    expect(narration.height, 232);
     expect(speech.top, narration.top);
-    expect(speech.bottom, narration.bottom);
+    expect(narration.bottom, 720);
+    expect(speech.bottom, narration.bottom - 24);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -54,6 +55,84 @@ void main() {
       await tester.pump();
     }
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the Chapter 17 library pairings use the authored illustrations',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(
+        playerName: 'Gabo', avatar: 'boy', chapter: 17, onDone: () {},
+      ),
+    ));
+
+    const expected = {
+      0: 'archive_ledger_refined',
+      6: 'library_folder_open',
+      7: 'library_dates',
+      8: 'archive_ledger_refined',
+    };
+    for (var index = 0; index <= 8; index++) {
+      final asset = expected[index];
+      if (asset != null) {
+        final art = find.byWidgetPredicate((widget) {
+          final image = widget is Image ? widget.image : null;
+          return image is AssetImage && image.assetName.endsWith('/$asset.png');
+        });
+        expect(art, findsOneWidget);
+        expect(tester.getSize(art), const Size(1280, 720));
+        expect(find.byType(StagedPortrait), findsNothing);
+      }
+      if (index == 8) break;
+      for (var tap = 0; tap < 2; tap++) {
+        await tester.tapAt(const Offset(40, 40));
+        await tester.pump();
+      }
+    }
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('the first-year visitor and both perspectives share the same scene',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(1280, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final beats = storyBeats[20]!;
+    final visitor = beats.indexWhere((beat) => beat.who == 'v');
+    final scene = find.byWidgetPredicate((widget) {
+      final image = widget is Image ? widget.image : null;
+      return image is AssetImage &&
+          image.assetName.endsWith('/first_visitor_refined.png');
+    });
+
+    for (final avatar in ['boy', 'girl']) {
+      await tester.pumpWidget(MaterialApp(
+        home: StoryScreen(
+          playerName: avatar == 'boy' ? 'Gabo' : 'Jodi',
+          avatar: avatar,
+          chapter: 20,
+          onDone: () {},
+        ),
+      ));
+      for (var i = 0; i <= visitor + 1; i++) {
+        if (i >= visitor - 1) {
+          expect(scene, findsOneWidget);
+          expect(tester.getSize(scene), const Size(1280, 720));
+          expect(find.byType(StagedPortrait), findsNothing);
+        }
+        if (beats[i].chatSender == null) {
+          await tester.tapAt(const Offset(40, 40));
+          await tester.pump();
+        }
+        if (beats[i].choices.isNotEmpty) {
+          await tester.tap(find.text('▸ ${beats[i].choices.first.label}'));
+          await tester.pump();
+        }
+        await tester.tapAt(const Offset(40, 40));
+        await tester.pump();
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   for (final (chapter, beat, illustration) in [
