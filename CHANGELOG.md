@@ -2,6 +2,9 @@
 
 ## Illustration touch-ups
 
+- Removed Eli's remaining ID and lanyard from the printed group photo.
+- Muted the title screen's orange and yellow highlights while retaining its crisp pixel art.
+
 - Removed Eli and Gabo's IDs and lanyards in the campus flashback.
 - Kept Eli inside the group photo border and removed visible beauty marks from the reviewed scenes and reference artwork.
 - Made the textbook larger and separated it from the tape, redrew the first-year student's resting arm and hand, and sharpened Gabo and Jodi in the title art.
