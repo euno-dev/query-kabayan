@@ -2,6 +2,8 @@
 
 ## Illustration touch-ups
 
+- Reworked the classroom clipboard scene to match the official character portraits and the cast's ages.
+
 - Removed Eli's remaining ID and lanyard from the printed group photo.
 - Restored the original title-screen illustration at its native 1672 × 941 resolution.
 
