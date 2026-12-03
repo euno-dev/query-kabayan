@@ -2,9 +2,9 @@
 
 ## Illustration touch-ups
 
-- Added complete visible IDs for Eli and Gabo in the campus flashback.
+- Removed Eli and Gabo's IDs and lanyards in the campus flashback.
 - Kept Eli inside the group photo border and removed visible beauty marks from the reviewed scenes and reference artwork.
-- Restored a normal textbook size with space between the book and tape, fixed the first-year student’s hand, and sharpened Gabo and Jodi on the title screen.
+- Made the textbook larger and separated it from the tape, redrew the first-year student's resting arm and hand, and sharpened Gabo and Jodi in the title art.
 
 ## Story artwork and dialogue update
 
