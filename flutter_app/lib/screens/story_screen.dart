@@ -9,6 +9,7 @@ import '../asset_paths.dart';
 import '../audio_controller.dart';
 import '../theme.dart';
 import '../widgets/game_art.dart';
+import '../widgets/game_settings.dart';
 import '../widgets/scene_grade.dart';
 import '../widgets/staged_portrait.dart';
 
@@ -24,6 +25,7 @@ class StoryScreen extends StatefulWidget {
     this.recap = false,
     this.photoFaceUp,
     this.onPhotoChoice,
+    this.onReturnToTitle,
   });
 
   final bool? photoFaceUp;
@@ -31,6 +33,7 @@ class StoryScreen extends StatefulWidget {
   final String playerName;
   final String avatar;
   final VoidCallback onDone;
+  final VoidCallback? onReturnToTitle;
   final int chapter; // 0 = prologue; 1..20 = post-mission scenes
   final bool recap; // a brief review when continuing a saved campaign
 
@@ -515,6 +518,8 @@ class _StoryScreenState extends State<StoryScreen> {
             onSelected: (action) {
               if (action == 'journal') {
                 _showDialogueLog();
+              } else if (action == 'settings') {
+                showGameSettings(context, onReturnToTitle: widget.onReturnToTitle);
               } else {
                 _toggleInstantText();
               }
@@ -522,6 +527,7 @@ class _StoryScreenState extends State<StoryScreen> {
             itemBuilder: (_) => [
               PopupMenuItem(enabled: false, child: Text('$_heading · $_sceneLocation')),
               const PopupMenuItem(value: 'journal', child: Text('Story journal')),
+              const PopupMenuItem(value: 'settings', child: Text('Settings')),
               PopupMenuItem(value: 'speed', child: Text(_instantText ? 'Enable typewriter' : 'Show text instantly')),
             ],
           ),

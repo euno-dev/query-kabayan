@@ -151,6 +151,11 @@ class _GameRootState extends State<GameRoot> with WidgetsBindingObserver {
     _updateTrack();
   }
 
+  void _returnToTitle() {
+    setState(() => _stage = GameStage.home);
+    _updateTrack();
+  }
+
   void _afterStory() {
     setState(() {
       if (_resumeRecap) {
@@ -191,6 +196,7 @@ class _GameRootState extends State<GameRoot> with WidgetsBindingObserver {
           chapter: _storyChapter,
           recap: _resumeRecap,
           photoFaceUp: _photoFaceUp,
+          onReturnToTitle: _returnToTitle,
           onPhotoChoice: (faceUp) async {
             await _api.savePhotoChoice(playerId, faceUp);
             if (mounted) setState(() => _photoFaceUp = faceUp);
@@ -206,14 +212,14 @@ class _GameRootState extends State<GameRoot> with WidgetsBindingObserver {
           missionNumber: _index + 1,
           missionCount: _course.length,
           onNext: _nextMission,
-          onExit: () { setState(() => _stage = GameStage.home); _updateTrack(); },
+          onExit: _returnToTitle,
         );
       case GameStage.complete:
         screen = CompleteScreen(
           api: _api,
           playerId: playerId,
           course: _course,
-          onBackToTitle: () { setState(() => _stage = GameStage.home); _updateTrack(); },
+          onBackToTitle: _returnToTitle,
         );
     }
     return AnimatedSwitcher(

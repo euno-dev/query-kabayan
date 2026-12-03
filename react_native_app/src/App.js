@@ -1,5 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { setVisibilityAsync } from 'expo-navigation-bar';
 import { cards } from './assets';
@@ -64,8 +64,13 @@ export default function App() {
   }, [stage]);
   function home() {
     Keyboard.dismiss();
+    setDialog(null);
     game?.progress().then(setRecords).catch(e => setError(e.message));
     setStage('home');
+  }
+  function openSettings() {
+    Keyboard.dismiss();
+    setDialog('settings');
   }
   const backToTitle = useEffectEvent(() => {
     if (stage === 'home') return false;
@@ -129,6 +134,7 @@ export default function App() {
   const scale = editorMode ? width / 1280 : Math.min(width / 1280, height / 720);
   const stageHeight = editorMode ? height / scale : 720;
   const score = records.reduce((total, row) => total + row.score, 0);
+  const leaving = dialog === 'leave-title' || dialog === 'quit';
   return <View style={{flex: 1, backgroundColor: C.editor, overflow: 'hidden'}}>
     <StatusBar hidden />
     <View style={{
@@ -151,7 +157,7 @@ export default function App() {
             </Button>
             <Button plain size={24} onPress={!game || busy ? null : () => setDialog('restart')}>Restart case</Button>
             <Button plain size={24} onPress={() => setDialog('help')}>How to play</Button>
-            <Button plain size={24} onPress={() => setDialog('settings')}>Settings</Button>
+            <Button plain size={24} onPress={openSettings}>Settings</Button>
             <Button plain size={24} onPress={() => setDialog('credits')}>Credits</Button>
             {!game && <Label size={15} color={C.sea}>{error ? 'Local data unavailable' : 'Opening local database…'}</Label>}
             {error && <><Label color={C.coral} size={14}>{error}</Label><Button plain onPress={load}>Retry</Button></>}
@@ -181,9 +187,9 @@ export default function App() {
             </Pressable>)}
         </>}
         {stage === 'story' && <Story key={chapter + '-' + recap} chapter={chapter} recap={recap} avatar={avatar}
-          photo={photo} savePhoto={savePhoto} done={storyDone} />}
+          photo={photo} savePhoto={savePhoto} done={storyDone} settings={openSettings} />}
         {stage === 'mission' && <Mission key={mission} game={game} index={mission} exit={home}
-          keyboard={editorMode} stageHeight={stageHeight} next={continueStory} settings={() => setDialog('settings')} />}
+          keyboard={editorMode} stageHeight={stageHeight} next={continueStory} settings={openSettings} />}
         {stage === 'complete' && <>
           <Art name="complete" />
           <View style={[fill, {backgroundColor: '#18242b8e'}]} />
@@ -205,7 +211,8 @@ export default function App() {
           <Button style={box(478, 644, 324, 47)} onPress={home}>Return to title</Button>
         </>}
         {dialog && <Overlay title={{restart:'Restart case', help:'How to play', settings:'Sounds & comfort',
-          credits:'Credits', scores:'Mission scores'}[dialog]} close={() => setDialog(null)}>
+          credits:'Credits', scores:'Mission scores', 'leave-title':'Return to the title screen?',
+          quit:'Quit the game?'}[dialog]} close={() => setDialog(leaving ? 'settings' : null)}>
           {dialog === 'restart' && <>
             <Label>Start the case again? This clears your local progress, scores and choices.</Label>
             <Button onPress={busy ? null : () => openSetup(true)}>Restart case</Button>
@@ -226,6 +233,20 @@ export default function App() {
             <Button active={levels.reducedMotion} onPress={() => setLevels(configureAudio({reducedMotion: !levels.reducedMotion}))}>
               Reduce screen shake and motion · {levels.reducedMotion ? 'On' : 'Off'}
             </Button>
+            <View style={[styles.row, {flexWrap: 'wrap'}]}>
+              {stage !== 'home' && <Button onPress={() => setDialog('leave-title')}>Back to Title</Button>}
+              {Platform.OS === 'android' && <Button onPress={() => setDialog('quit')}>Quit Game</Button>}
+            </View>
+          </>}
+          {leaving && <>
+            <Label>You can continue from your last saved checkpoint.</Label>
+            <View style={styles.row}>
+              <Button onPress={() => setDialog('settings')}>Cancel</Button>
+              <Button onPress={dialog === 'leave-title' ? home : () => {
+                setDialog(null);
+                BackHandler.exitApp();
+              }}>{dialog === 'leave-title' ? 'Back to Title' : 'Quit Game'}</Button>
+            </View>
           </>}
           {dialog === 'scores' && game.course.map(item => <Label key={item.challenge_id}>
             {item.title} · {records.find(row => row.challenge_id === item.challenge_id)?.score ?? 0} / {item.max_score}

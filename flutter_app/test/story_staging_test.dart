@@ -5,6 +5,42 @@ import 'package:query_kabayan/story_data.dart';
 import 'package:query_kabayan/widgets/staged_portrait.dart';
 
 void main() {
+  testWidgets('story settings can cancel or return to the title', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(844, 390));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    var returnsToTitle = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: StoryScreen(
+        playerName: 'Gabo',
+        avatar: 'boy',
+        onDone: () {},
+        onReturnToTitle: () => returnsToTitle++,
+      ),
+    ));
+
+    await tester.tap(find.byTooltip('Story options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    final backToTitle = find.text('Back to Title');
+    await tester.ensureVisible(backToTitle);
+    await tester.tap(backToTitle);
+    await tester.pumpAndSettle();
+    expect(find.text('Return to the title screen?'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(returnsToTitle, 0);
+    expect(find.text('Sounds & comfort'), findsOneWidget);
+
+    await tester.tap(backToTitle);
+    await tester.pumpAndSettle();
+    final confirmation = find.byType(AlertDialog);
+    await tester.tap(find.descendant(of: confirmation, matching: backToTitle));
+    await tester.pumpAndSettle();
+    expect(returnsToTitle, 1);
+    expect(find.text('Sounds & comfort'), findsNothing);
+  });
+
   testWidgets('narration reaches the bottom while keeping its top aligned with speech',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(1280, 720));

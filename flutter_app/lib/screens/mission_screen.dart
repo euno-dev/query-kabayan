@@ -1134,7 +1134,7 @@ class _MissionScreenState extends State<MissionScreen>
                                       const SizedBox(width: 15),
                                       IconButton(
                                         onPressed: () =>
-                                            showGameSettings(context),
+                                            showGameSettings(context, onReturnToTitle: widget.onExit),
                                         tooltip: 'Settings',
                                         icon: const Icon(
                                           Icons.settings,

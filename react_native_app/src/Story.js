@@ -34,7 +34,7 @@ const locations = {
   corridor_day: 'Corridor', student_org_day: 'Student lounge', student_bedroom_day: 'Home',
   rainy_courtyard: 'Rainy courtyard', memorial: 'Memorial',
 };
-export default function Story({ chapter, recap, avatar, photo, savePhoto, done }) {
+export default function Story({ chapter, recap, avatar, photo, savePhoto, done, settings }) {
   const [index, setIndex] = useState(0);
   const [instant, setInstant] = useState(false);
   const [count, setCount] = useState(0);
@@ -156,6 +156,7 @@ export default function Story({ chapter, recap, avatar, photo, savePhoto, done }
       {menu === 'options' ? <>
         <Button onPress={() => setMenu('journal')}>Story journal</Button>
         <Button onPress={() => { setInstant(!instant); setMenu(null); }}>{instant ? 'Enable typewriter' : 'Show text instantly'}</Button>
+        <Button onPress={() => { setMenu(null); settings(); }}>Settings</Button>
       </> : beats.slice(0, index + 1).map((item, i) =>
         <Label key={i}>{item.chatSender ?? names[item.who] ?? 'DAVSU'} · {(variant ? item.jodi : item.gabo) ?? item.text}</Label>)}
     </Overlay>}

@@ -1,5 +1,9 @@
 # Changelog
 
+## In-game settings
+
+- Added Back to Title to story and SQL settings, and Quit Game on Android and Flutter for Windows.
+
 ## Illustration touch-ups
 
 - Matched Cara in the classroom, Jodi in the folder handoff, and Ms. Liza in the roster lab to their current character portraits.
