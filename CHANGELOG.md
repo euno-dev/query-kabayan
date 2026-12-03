@@ -1,5 +1,11 @@
 # Changelog
 
+## Illustration touch-ups
+
+- Added complete visible IDs for Eli and Gabo in the campus flashback.
+- Kept Eli inside the group photo border and removed visible beauty marks from the reviewed scenes and reference artwork.
+- Restored a normal textbook size with space between the book and tape, fixed the first-year student’s hand, and sharpened Gabo and Jodi on the title screen.
+
 ## Story artwork and dialogue update
 
 - Standardized story illustrations on the 1312 × 738 pixel canvas used by Eli’s letter scene. Matched scene grading across Flutter and React Native and removed the blanket story-background dimming.
