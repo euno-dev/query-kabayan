@@ -2,6 +2,8 @@
 
 ## Illustration touch-ups
 
+- Matched Cara in the classroom, Jodi in the folder handoff, and Ms. Liza in the roster lab to their current character portraits.
+
 - Reworked the classroom clipboard scene to match the official character portraits and the cast's ages.
 
 - Removed Eli's remaining ID and lanyard from the printed group photo.
