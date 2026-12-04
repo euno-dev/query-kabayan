@@ -75,7 +75,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
+      - name: Verify the runner Android SDK
+        run: test -d "$ANDROID_HOME/platforms"
       - if: matrix.edition == 'flutter'
         uses: subosito/flutter-action@v2
         with:
