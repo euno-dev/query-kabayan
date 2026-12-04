@@ -9,6 +9,10 @@ import Mission from './Mission';
 import Story from './Story';
 import { Art, box, Button, C, fill, Label, Overlay, Portrait, styles } from './ui';
 
+function hideNavigationBar() {
+  if (Platform.OS === 'android') setVisibilityAsync('hidden').catch(() => {});
+}
+
 export default function App() {
   const [fontsReady] = useFonts({Silkscreen: require('../assets/Silkscreen-Regular.ttf')});
   const {width, height: windowHeight} = useWindowDimensions();
@@ -30,7 +34,7 @@ export default function App() {
     if (levels.reducedMotion) { entrance.setValue(1); return; }
     entrance.setValue(0);
     const motion = Animated.timing(entrance, {
-      toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: true,
+      toValue: 1, duration: 480, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web',
     });
     motion.start();
     return () => motion.stop();
@@ -46,15 +50,15 @@ export default function App() {
   }
   useEffect(() => {
     load();
-    setVisibilityAsync('hidden').catch(() => {});
+    hideNavigationBar();
     const state = AppState.addEventListener('change', status => {
       activateAudio(status === 'active');
-      if (status === 'active') setVisibilityAsync('hidden').catch(() => {});
+      if (status === 'active') hideNavigationBar();
     });
     const show = Keyboard.addListener('keyboardDidShow', event => setKeyboardTop(event.endCoordinates.screenY));
     const hide = Keyboard.addListener('keyboardDidHide', () => {
       setKeyboardTop(null);
-      setVisibilityAsync('hidden').catch(() => {});
+      hideNavigationBar();
     });
     return () => { state.remove(); show.remove(); hide.remove(); };
   }, []);
@@ -78,6 +82,7 @@ export default function App() {
     return true;
   });
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => backToTitle());
     return () => back.remove();
   }, []);

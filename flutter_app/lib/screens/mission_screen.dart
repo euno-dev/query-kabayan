@@ -1,6 +1,6 @@
 import 'dart:math' as math;
-import 'dart:io';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -707,7 +707,7 @@ class _MissionScreenState extends State<MissionScreen>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionLabel(
-          '${_libraryDesk ? 'Library records desk' : 'Computer lab'}${Platform.isAndroid ? '' : '   •   Ctrl + Enter'}',
+          '${_libraryDesk ? 'Library records desk' : 'Computer lab'}${defaultTargetPlatform == TargetPlatform.android ? '' : '   •   Ctrl + Enter'}',
         ),
         _sqlField(done: done),
         const SizedBox(height: 12),

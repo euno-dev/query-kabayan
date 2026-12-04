@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.3
+
+- Added hosted Flutter Web and React Native Web editions of the full 20-mission game.
+- Added standalone web builds with local SQLite grading and browser-specific saves.
+- Packaged both Android editions and both browser bundles from the same release revision.
+
 ## In-game settings
 
 - Added Back to Title to story and SQL settings, and Quit Game on Android and Flutter for Windows.

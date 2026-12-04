@@ -1,28 +1,38 @@
-# Query, Kabayan! — Standalone Offline Edition
+# Query, Kabayan!
 
-**DAVSU • Gabo and Jodi • 20 real SQL missions • Android and Windows**
+**DAVSU · Gabo and Jodi · 20 real SQL missions**
 
-## Download and source folders
+## Play v1.0.3
 
-The installable builds are attached to [the latest release](https://github.com/euno-dev/query-kabayan/releases/latest) in the private repository.
-
-| Edition | Source | Release file |
+| Edition | Play or download | Source |
 | --- | --- | --- |
-| Flutter for Android | [flutter_app](flutter_app/) | `Query_Kabayan_Android.apk` |
-| Flutter for Windows | [flutter_app](flutter_app/) | `Query_Kabayan_Flutter_Windows.zip` |
-| React Native for Android | [react_native_app](react_native_app/) | `Query_Kabayan_React_Native.apk` |
+| Flutter Web | [Play in your browser](https://query-kabayan.woodykey1.chatgpt.site/) | [Flutter](flutter_app/) |
+| React Native Web | [Play in your browser](https://query-kabayan-react.woodykey1.chatgpt.site/) | [React Native and Expo](react_native_app/) |
+| Flutter Android | `Query_Kabayan_Android.apk` | [Flutter](flutter_app/) |
+| React Native Android | `Query_Kabayan_React_Native.apk` | [React Native and Expo](react_native_app/) |
 
-Extract the Windows ZIP and run `query_kabayan.exe` with the accompanying DLLs and `data` directory in place. Each Android edition has its own application ID and local save. The React Native edition currently targets Android. Its Windows icon source is in [react_native_app/branding](react_native_app/branding/).
+The [v1.0.3 release](https://github.com/euno-dev/query-kabayan/releases/tag/v1.0.3) contains the two Android APKs and the two static Web ZIPs. The browser editions run SQLite locally and save in the browser on that device. The Android editions keep separate local saves.
 
-## What players need
+The [v1.0.2 Windows release](https://github.com/euno-dev/query-kabayan/releases/tag/v1.0.2) is also available. Extract its full Flutter Windows ZIP and run `query_kabayan.exe` alongside its DLLs and `data` directory.
 
-Install the APK for the Android edition you want, or extract the Flutter Windows release. Both editions run offline with local saves.
+## Build the browser editions
+
+From the repository root with Flutter 3.47.4, Node 24 and pnpm 11.25.0:
+
+```sh
+bash flutter_app/tool/build_web.sh
+cd react_native_app
+pnpm install --frozen-lockfile
+pnpm run build:web
+```
+
+Deploy `flutter_app/build/web` or `react_native_app/dist` at the root of a static HTTPS host. Both editions include their own SQLite runtime and bundled databases.
 
 ## How it works
 
 - Flutter screens, 20 missions, story, Gabo/Jodi avatar, DAVSU pixel artwork and local sound effects are retained from the original project.
 - A Dart service (`flutter_app/lib/api_service.dart`) loads a local `content.sqlite` database and opens a separate `progress.sqlite` save database.
-- Each student query is executed in a Dart isolate using SQLite against `practice.sqlite`, opened read-only.
+- Each student query is executed in a Dart isolate using SQLite against `practice.sqlite`, opened read-only. Both browser editions execute learner SQL in a Web Worker.
 - Result-set grading compares actual columns and rows to each mission's expected result; scores and hints are saved in SQLite transactions.
 - Google Fonts network fetching was removed for true offline use; fallback platform typography is used.
 
@@ -81,11 +91,10 @@ Start with `docs/offline/PROFESSOR_DEMO_AND_DEFENSE.md`, followed by:
 
 ## GitHub
 
-The connected account is `euno-dev`; a **new repository has not yet been created or uploaded**. Follow `docs/offline/GITHUB_REPOSITORY_AND_RELEASE.md` for a reproducible new private repo setup. After upload, the included GitHub Actions workflow can attempt Android and Windows builds and publish artifacts on successful runs.
+The Web and Android release workflow builds both browser bundles and both APKs on release branches. The native Android and Windows workflow is used for desktop and Android build verification on the main branch.
 
 ## Important limitations
 
-- This native SQLite edition does **not** currently build as a PWA/browser game. It targets Android/Windows first.
 - Saved progress is local, not synchronized across devices; users may tamper with their own files.
 - The Android software keyboard and Windows desktop UI require real-device validation.
 - Original `MySQL`-specific SQL examples may be incompatible with `SQLite`; the 20 canonical solutions have been verified against SQLite as of the database generation step.

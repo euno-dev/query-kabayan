@@ -1,4 +1,4 @@
-import { importDatabaseFromAssetAsync, openDatabaseAsync } from 'expo-sqlite';
+import { openDatabases } from './databasePlatform';
 import { grade, validate } from './grading';
 import schema from './progressSchema.json';
 
@@ -12,21 +12,15 @@ export function openGame() {
 }
 
 async function open() {
-  await importDatabaseFromAssetAsync('content.sqlite', {
-    assetId: require('../assets/database/content.sqlite'), forceOverwrite: true,
-  });
-  await importDatabaseFromAssetAsync('practice.sqlite', {
-    assetId: require('../assets/database/practice.sqlite'), forceOverwrite: true,
-  });
-  const content = await openDatabaseAsync('content.sqlite');
-  const practice = await openDatabaseAsync('practice.sqlite');
-  const save = await openDatabaseAsync('progress.sqlite');
+  const {content, practice, save, evaluate} = await openDatabases();
   await content.execAsync('PRAGMA query_only=ON');
   await practice.execAsync('PRAGMA query_only=ON; PRAGMA trusted_schema=OFF');
   await save.execAsync('PRAGMA foreign_keys=ON');
-  if (!(await save.getFirstAsync("SELECT name FROM sqlite_schema WHERE name='players'"))) {
-    await save.withExclusiveTransactionAsync(db => db.execAsync(schema));
-  }
+  await save.withExclusiveTransactionAsync(async db => {
+    if (!(await db.getFirstAsync("SELECT name FROM sqlite_schema WHERE name='players'"))) {
+      await db.execAsync(schema);
+    }
+  });
   const course = await content.getAllAsync(
     'SELECT c.*,l.chapter_id,l.title AS lesson_title,l.concept,l.lesson_text,l.example_sql ' +
     'FROM challenges c JOIN lessons l ON c.lesson_id=l.lesson_id ORDER BY c.challenge_id',
@@ -61,12 +55,7 @@ async function open() {
     let rows;
     let feedback;
     try {
-      const statement = await practice.prepareAsync(`SELECT * FROM (${sql}) LIMIT 501`);
-      try {
-        const result = await statement.executeForRawResultAsync();
-        columns = await statement.getColumnNamesAsync();
-        rows = await result.getAllAsync();
-      } finally { await statement.finalizeAsync(); }
+      ({columns, rows} = await evaluate(`SELECT * FROM (${sql}) LIMIT 501`));
       feedback = grade(columns, rows, JSON.parse(mission.expected_result_json));
     } catch (error) {
       feedback = { title: 'SQL error', message: 'Check the schema, commas and quotes.', detail: error.message };

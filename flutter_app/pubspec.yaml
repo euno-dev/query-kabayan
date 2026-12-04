@@ -1,7 +1,7 @@
 name: query_kabayan
 description: Query, Kabayan! - a standalone offline Filipino-themed SQL learning game.
 publish_to: "none"
-version: 0.1.0+1
+version: 1.0.3+3
 
 environment:
   sdk: ">=3.9.0 <4.0.0"
@@ -9,7 +9,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  sqlite3: ^3.5.1
+  sqlite3: 3.9.2
+  typed_data: ^1.4.0
+  web: ^1.1.1
   path_provider: ^2.1.6
   audioplayers: 6.1.0
 

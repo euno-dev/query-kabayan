@@ -1,5 +1,6 @@
 import React, { useEffect, useEffectEvent } from 'react';
-import { BackHandler, Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { BackHandler, Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Asset } from 'expo-asset';
 import { backgrounds, portraits } from './assets';
 import { fitPortrait } from './portraitGeometry';
 
@@ -29,7 +30,9 @@ export function Portrait({ name, expression = 'neutral', right, active = true, s
   const options = portraits[name];
   const source = options?.[`${expression}_left`] ?? options?.neutral_left;
   if (!source) return null;
-  const {width, height} = Image.resolveAssetSource(source);
+  const {width, height} = Platform.OS === 'web'
+    ? Asset.fromModule(source)
+    : Image.resolveAssetSource(source);
   const frame = StyleSheet.flatten(style);
   const bounds = fitPortrait(frame, {width, height});
   const imageStyle = {
@@ -46,6 +49,7 @@ export function Portrait({ name, expression = 'neutral', right, active = true, s
 export function Overlay({ title, close, children }) {
   const closeFromBack = useEffectEvent(close);
   useEffect(() => {
+    if (Platform.OS !== 'android') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       closeFromBack();
       return true;

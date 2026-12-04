@@ -1,8 +1,20 @@
 # Query, Kabayan! — React Native
 
-Android port of the DAVSU SQL visual novel. The app uses React Native and Expo, with a bundled SQLite practice database, local saves, the original art and audio, and the exported Flutter campaign script. It runs offline and has its own Android application ID, `com.querykabayan.reactnative`.
+React Native edition of the DAVSU SQL visual novel for Android and the browser. The app uses React Native and Expo, with a bundled SQLite practice database, local saves, the original art and audio, and the exported Flutter campaign script. The Android app runs offline and uses the application ID `com.querykabayan.reactnative`.
 
-## Build on Windows
+## Run in a browser
+
+[Play React Native Web](https://query-kabayan-react.woodykey1.chatgpt.site/).
+To build with Node 24 and pnpm 11.25.0:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:web
+```
+
+Serve `dist` at the root of an HTTPS host. SQL grading uses bundled SQLite in a Web Worker, and progress is stored in IndexedDB.
+
+## Build Android on Windows
 
 Use Node 22, pnpm, JDK 17, and the Android SDK. Set `JAVA_HOME` and `ANDROID_HOME` before invoking Gradle. On Windows a short checkout path avoids long CMake paths during native compilation.
 
