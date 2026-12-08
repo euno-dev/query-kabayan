@@ -83,18 +83,18 @@ jobs:
           cat > "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/maven-central-mirror.gradle" <<'GRADLE'
           def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2'
           gradle.beforeSettings { settings ->
-              settings.pluginManagement.repositories.maven {
-                  name = 'GoogleMavenCentralMirror'
-                  url = centralMirror
+              settings.pluginManagement.repositories.maven { repository ->
+                  repository.name = 'GoogleMavenCentralMirror'
+                  repository.setUrl(centralMirror)
               }
               settings.pluginManagement.repositories.google()
               settings.pluginManagement.repositories.gradlePluginPortal()
           }
           gradle.beforeProject { project ->
               [project.buildscript.repositories, project.repositories].each { repositories ->
-                  repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach {
-                      if (url.host == 'repo.maven.apache.org' || url.host == 'repo1.maven.org') {
-                          url = centralMirror
+                  repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).configureEach { repository ->
+                      if (repository.url?.host in ['repo.maven.apache.org', 'repo1.maven.org']) {
+                          repository.setUrl(centralMirror)
                       }
                   }
               }
