@@ -19,3 +19,10 @@ flutter pub get
 dart compile js -O2 --no-source-maps -o web/learner_query_worker.js tool/learner_query_worker.dart
 rm -f web/learner_query_worker.js.deps
 flutter build web --no-pub --release --no-web-resources-cdn --no-wasm-dry-run
+
+# Check that the browser receives the exact PNGs bundled by the native app.
+for directory in assets/art/backgrounds assets/art/cast assets/art/npcs assets/art/staged assets/art/story; do
+  for image in "$directory"/*.png; do
+    cmp "$image" "build/web/assets/$image"
+  done
+done

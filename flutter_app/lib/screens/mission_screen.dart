@@ -46,7 +46,8 @@ class _MissionScreenState extends State<MissionScreen>
   final TextEditingController _editor = TextEditingController();
   late final AnimationController _shake = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 290),
+    duration: const Duration(milliseconds: 360),
+    animationBehavior: AnimationBehavior.preserve,
   );
   static final _deskArt = AssetImage(AssetPaths.background('workstation_pov')!);
   late final _arrival = AnimationController(
@@ -138,7 +139,10 @@ class _MissionScreenState extends State<MissionScreen>
           GameAudio.instance.success();
         } else {
           GameAudio.instance.failure();
-          if (!GameAudio.instance.reducedMotion) _shake.forward(from: 0);
+          if (!GameAudio.instance.reducedMotion &&
+              !MediaQuery.disableAnimationsOf(context)) {
+            _shake.forward(from: 0);
+          }
         }
       }
     } on ApiException catch (e) {
@@ -1006,56 +1010,56 @@ class _MissionScreenState extends State<MissionScreen>
                 ),
               );
             },
-            child: LayoutBuilder(
-              builder: (context, bounds) {
-                // The Scaffold has already consumed the keyboard inset by resizing its body.
-                if (View.of(context).viewInsets.bottom > 0 && status != null) {
-                  return _typingLayout(status);
-                }
-                return Stack(
-                  children: [
-                    Positioned(
-                      top: 0,
-                      left: 0,
-                      right: 0,
-                      height: 720,
-                      child: Image(
-                        image: _deskArt,
-                        fit: BoxFit.fill,
-                        filterQuality: FilterQuality.none,
+            child: AnimatedBuilder(
+              animation: _shake,
+              builder: (context, child) => Transform.translate(
+                key: const ValueKey('workstation-feedback-shake'),
+                offset: Offset(
+                  math.sin(_shake.value * math.pi * 6) *
+                      (1 - _shake.value) *
+                      16,
+                  0,
+                ),
+                child: child,
+              ),
+              child: LayoutBuilder(
+                builder: (context, bounds) {
+                  // The Scaffold has already consumed the keyboard inset by resizing its body.
+                  if (View.of(context).viewInsets.bottom > 0 &&
+                      status != null) {
+                    return _typingLayout(status);
+                  }
+                  return Stack(
+                    children: [
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: 720,
+                        child: Image(
+                          image: _deskArt,
+                          fit: BoxFit.fill,
+                          filterQuality: FilterQuality.none,
+                        ),
                       ),
-                    ),
-                    Positioned(
-                      left: 89,
-                      right: 89,
-                      top: 21,
-                      height: math.min(
-                        552.0,
-                        math.max(80.0, bounds.maxHeight - 21),
-                      ),
-                      child: ClipRect(
-                        child: FadeTransition(
-                          opacity: _arrival.drive(
-                            CurveTween(
-                              curve: const Interval(
-                                .38,
-                                1,
-                                curve: Curves.easeOut,
+                      Positioned(
+                        left: 89,
+                        right: 89,
+                        top: 21,
+                        height: math.min(
+                          552.0,
+                          math.max(80.0, bounds.maxHeight - 21),
+                        ),
+                        child: ClipRect(
+                          child: FadeTransition(
+                            opacity: _arrival.drive(
+                              CurveTween(
+                                curve: const Interval(
+                                  .38,
+                                  1,
+                                  curve: Curves.easeOut,
+                                ),
                               ),
-                            ),
-                          ),
-                          child: AnimatedBuilder(
-                            animation: _shake,
-                            builder: (context, child) => Transform.translate(
-                              offset: Offset(
-                                GameAudio.instance.reducedMotion
-                                    ? 0
-                                    : math.sin(_shake.value * math.pi * 8) *
-                                          (1 - _shake.value) *
-                                          13,
-                                0,
-                              ),
-                              child: child,
                             ),
                             child: Column(
                               children: [
@@ -1133,8 +1137,10 @@ class _MissionScreenState extends State<MissionScreen>
                                       ],
                                       const SizedBox(width: 15),
                                       IconButton(
-                                        onPressed: () =>
-                                            showGameSettings(context, onReturnToTitle: widget.onExit),
+                                        onPressed: () => showGameSettings(
+                                          context,
+                                          onReturnToTitle: widget.onExit,
+                                        ),
                                         tooltip: 'Settings',
                                         icon: const Icon(
                                           Icons.settings,
@@ -1151,10 +1157,10 @@ class _MissionScreenState extends State<MissionScreen>
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         ],

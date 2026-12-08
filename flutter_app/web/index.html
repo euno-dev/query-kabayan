@@ -8,6 +8,13 @@
   <meta name="theme-color" content="#141223">
   <link rel="icon" href="favicon.png" type="image/png">
   <title>Query, Kabayan!</title>
+  <style>
+    /* Let CanvasKit draw the original assets and preserve their hard edges
+       when the browser composites the Flutter surface. */
+    body, flt-glass-pane, flutter-view {
+      image-rendering: pixelated;
+    }
+  </style>
 </head>
 <body style="background: #141223; color: #f6e9ce; margin: 0; font: 1rem system-ui, sans-serif;">
   <noscript>Enable JavaScript to play Query, Kabayan!</noscript>

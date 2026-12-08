@@ -195,7 +195,7 @@ Flutter builds a desktop program. Distribute the **entire** Release directory in
 
 ### Web
 
-The previous browser-based design is archived. **This native-only offline SQLite adapter uses `dart:io` and cannot be built for web unchanged**. A future PWA needs a web-compatible SQLite virtual filesystem, a worker and offline asset caching. Web support is not claimed in this release.
+Flutter and React Native each target Android and the browser. Flutter also has a Windows edition. On Android the clients open SQLite in app storage, using Dart SQLite in Flutter and Expo SQLite in React Native. On the web, both clients ship SQLite WebAssembly, run learner queries in a Web Worker and persist progress in browser storage. Browser saves are specific to each site and browser profile. See the repository README for build commands and the Web and Android workflow for downloadable artifacts.
 
 ### Release automation
 

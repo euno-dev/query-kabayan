@@ -8,9 +8,20 @@ import 'package:query_kabayan/widgets/game_viewport.dart';
 
 class _MissionData extends ApiService {
   String? submitted;
+  bool returnWrongResult = false;
   @override
   Future<ExecuteResponse> execute(int challengeId, int playerId, String sql) async {
     submitted = sql;
+    if (returnWrongResult) {
+      final bundle = await getChallenge(challengeId, playerId);
+      return ExecuteResponse(
+        outcome: 'wrong_result',
+        feedback: const FeedbackInfo(title: 'Wrong result', message: '', detail: ''),
+        result: null,
+        status: bundle.status,
+        solution: null,
+      );
+    }
     throw ApiException('Test feedback');
   }
   @override
@@ -40,6 +51,33 @@ class _MissionData extends ApiService {
 }
 
 void main() {
+  for (final keyboardOpen in [false, true]) {
+    testWidgets('wrong results shake the workstation with keyboardOpen=$keyboardOpen', (tester) async {
+      final api = _MissionData()..returnWrongResult = true;
+      await tester.binding.setSurfaceSize(const Size(1280, 720));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpWidget(MaterialApp(home: Scaffold(body: GameViewport(child: MissionScreen(
+        api: api, playerId: 1, challengeId: 1, missionNumber: 1, missionCount: 20,
+        onNext: () {}, onExit: () {},
+      )))));
+      await tester.pumpAndSettle();
+      if (keyboardOpen) {
+        tester.view.viewInsets = FakeViewPadding(bottom: 292 * tester.view.devicePixelRatio);
+        await tester.pumpAndSettle();
+      }
+      final shake = find.byKey(const ValueKey('workstation-feedback-shake'));
+      double horizontalOffset() => tester.widget<Transform>(shake).transform.storage[12];
+      expect(horizontalOffset(), 0);
+      await tester.tap(find.text('Run query'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 27));
+      expect(horizontalOffset().abs(), greaterThan(5));
+      await tester.pumpAndSettle();
+      expect(horizontalOffset().abs(), lessThan(0.01));
+    });
+  }
+
   testWidgets('a tall landscape keyboard leaves the live editor and actions reachable', (tester) async {
     final api = _MissionData();
     final oldMotion = GameAudio.instance.reducedMotion;
