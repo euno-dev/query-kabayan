@@ -5,6 +5,9 @@ React Native edition of the DAVSU SQL visual novel for Android and the browser. 
 ## Run in a browser
 
 [Play React Native Web](https://query-kabayan-react.woodykey1.chatgpt.site/).
+
+The web and Android editions share the Flutter-style Sounds & Comfort panel. Open Settings from the title or story to adjust background music, sound effects, and reduced motion.
+
 To build with Node 24 and pnpm 11.25.0:
 
 ```sh

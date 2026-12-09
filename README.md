@@ -8,10 +8,12 @@
 | --- | --- | --- |
 | Flutter Web | [Play in your browser](https://query-kabayan.woodykey1.chatgpt.site/) | [Flutter](flutter_app/) |
 | React Native Web | [Play in your browser](https://query-kabayan-react.woodykey1.chatgpt.site/) | [React Native and Expo](react_native_app/) |
-| Flutter Android | `Query_Kabayan_Android.apk` | [Flutter](flutter_app/) |
-| React Native Android | `Query_Kabayan_React_Native.apk` | [React Native and Expo](react_native_app/) |
+| Flutter Android | [Download the APK artifact](https://github.com/euno-dev/query-kabayan/actions/runs/48092440352/artifacts/16183785054) | [Flutter](flutter_app/) |
+| React Native Android | [Download the APK artifact](https://github.com/euno-dev/query-kabayan/actions/runs/48306509445/artifacts/16286841033) | [React Native and Expo](react_native_app/) |
 
-The [Web and Android workflow](https://github.com/euno-dev/query-kabayan/actions/workflows/platform-release.yml) publishes browser ZIPs and Android APKs as build artifacts when their jobs pass. The [releases page](https://github.com/euno-dev/query-kabayan/releases) lists the packaged stable downloads. Browser editions run SQLite locally and keep their saves in browser storage for each site. Android editions save in their own app storage.
+React Native now uses the same compact Sounds & Comfort settings layout as Flutter on Android and the web, with separate volume sliders and a reduced-motion switch.
+
+The [verified web builds](https://github.com/euno-dev/query-kabayan/actions/runs/48306509445) provide both browser ZIPs. GitHub Actions artifacts require a GitHub sign-in and are time-limited. The [releases page](https://github.com/euno-dev/query-kabayan/releases) lists the stable downloads. Browser editions run SQLite locally and keep their saves in browser storage for each site. Android editions save in their own app storage.
 
 The [v1.0.2 Windows release](https://github.com/euno-dev/query-kabayan/releases/tag/v1.0.2) is also available. Extract its full Flutter Windows ZIP and run `query_kabayan.exe` alongside its DLLs and `data` directory.
 
