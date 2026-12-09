@@ -46,7 +46,7 @@ export function Portrait({ name, expression = 'neutral', right, active = true, s
       style={[imageStyle, {tintColor: '#000', opacity: .14}]} />}
   </View>;
 }
-export function Overlay({ title, close, children }) {
+export function Overlay({ title, close, children, compact = false }) {
   const closeFromBack = useEffectEvent(close);
   useEffect(() => {
     if (Platform.OS !== 'android') return;
@@ -56,13 +56,23 @@ export function Overlay({ title, close, children }) {
     });
     return () => back.remove();
   }, []);
-  return <View style={[fill, styles.scrim]}>
-    <View style={styles.modal} accessibilityViewIsModal>
-      <View style={styles.modalTitle}>
+  useEffect(() => {
+    if (!compact || Platform.OS !== 'web') return;
+    function onKeyDown(event) {
+      if (event.key === 'Escape') closeFromBack();
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [compact]);
+  return <View style={[fill, styles.scrim, compact && styles.compactScrim]}>
+    {compact && <Pressable style={fill} onPress={close} accessible={false} focusable={false} />}
+    <View style={compact ? styles.compactModal : styles.modal} accessibilityViewIsModal>
+      {!compact && <View style={styles.modalTitle}>
         <Label size={22} color={C.sea}>{title}</Label>
         <Button onPress={close}>Close</Button>
-      </View>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{gap: 13, paddingBottom: 10}}>
+      </View>}
+      <ScrollView keyboardShouldPersistTaps="handled"
+        contentContainerStyle={compact ? styles.compactContent : styles.modalContent}>
         {children}
       </ScrollView>
     </View>
@@ -79,4 +89,9 @@ export const styles = StyleSheet.create({
   modal: {width: '76%', maxHeight: '89%', backgroundColor: C.ink, borderRadius: 12,
     borderWidth: 1, borderColor: C.rule, padding: 22},
   modalTitle: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14},
+  modalContent: {gap: 13, paddingBottom: 10},
+  compactScrim: {paddingHorizontal: 40, backgroundColor: '#0000008a'},
+  compactModal: {width: '100%', maxWidth: 490, maxHeight: '90%', borderRadius: 12,
+    backgroundColor: C.ink, overflow: 'hidden'},
+  compactContent: {padding: 24},
 });

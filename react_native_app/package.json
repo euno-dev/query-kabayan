@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@expo/metro-runtime": "~55.0.12",
+    "@react-native-community/slider": "5.1.2",
     "expo": "55.0.32",
     "expo-asset": "~55.0.20",
     "expo-audio": "~55.0.18",

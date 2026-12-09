@@ -1,5 +1,5 @@
 import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Platform, Pressable, StatusBar, useWindowDimensions, View } from 'react-native';
+import { Animated, AppState, BackHandler, Easing, Image, Keyboard, Platform, Pressable, StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import { setVisibilityAsync } from 'expo-navigation-bar';
 import { cards } from './assets';
@@ -8,6 +8,7 @@ import { openGame } from './database';
 import Mission from './Mission';
 import Story from './Story';
 import { Art, box, Button, C, fill, Label, Overlay, Portrait, styles } from './ui';
+import VolumeSlider, { VolumeSliderStyles } from './VolumeSlider';
 
 function hideNavigationBar() {
   if (Platform.OS === 'android') setVisibilityAsync('hidden').catch(() => {});
@@ -140,6 +141,7 @@ export default function App() {
   const stageHeight = editorMode ? height / scale : 720;
   const score = records.reduce((total, row) => total + row.score, 0);
   const leaving = dialog === 'leave-title' || dialog === 'quit';
+  const settingsOpen = dialog === 'settings';
   return <View style={{flex: 1, backgroundColor: C.editor, overflow: 'hidden'}}>
     <StatusBar hidden />
     <View style={{
@@ -215,7 +217,7 @@ export default function App() {
           </View>
           <Button style={box(478, 644, 324, 47)} onPress={home}>Return to title</Button>
         </>}
-        {dialog && <Overlay title={{restart:'Restart case', help:'How to play', settings:'Sounds & comfort',
+        {dialog && !settingsOpen && <Overlay title={{restart:'Restart case', help:'How to play',
           credits:'Credits', scores:'Mission scores', 'leave-title':'Return to the title screen?',
           quit:'Quit the game?'}[dialog]} close={() => setDialog(leaving ? 'settings' : null)}>
           {dialog === 'restart' && <>
@@ -228,21 +230,6 @@ export default function App() {
             <Label>Each mission starts at 100 points. Wrong attempts cost 10 and hints cost 15. After five attempts, the worked solution unlocks the next story scene.</Label>
           </>}
           {dialog === 'credits' && <Label>Query, Kabayan! · The Records We Leave Behind. An offline SQL visual novel set at the fictional DAVSU.</Label>}
-          {dialog === 'settings' && <>
-            {[['music','Music'], ['effects','Sound effects']].map(([key, title]) =>
-              <View key={key} style={styles.row}>
-                <Label style={{minWidth: 245}}>{title} · {Math.round(levels[key] * 100)}%</Label>
-                <Button onPress={() => setLevels(configureAudio({[key]: Math.max(0, levels[key] - .1)}))}>−</Button>
-                <Button onPress={() => setLevels(configureAudio({[key]: Math.min(1, levels[key] + .1)}))}>+</Button>
-              </View>)}
-            <Button active={levels.reducedMotion} onPress={() => setLevels(configureAudio({reducedMotion: !levels.reducedMotion}))}>
-              Reduce screen shake and motion · {levels.reducedMotion ? 'On' : 'Off'}
-            </Button>
-            <View style={[styles.row, {flexWrap: 'wrap'}]}>
-              {stage !== 'home' && <Button onPress={() => setDialog('leave-title')}>Back to Title</Button>}
-              {Platform.OS === 'android' && <Button onPress={() => setDialog('quit')}>Quit Game</Button>}
-            </View>
-          </>}
           {leaving && <>
             <Label>You can continue from your last saved checkpoint.</Label>
             <View style={styles.row}>
@@ -259,5 +246,42 @@ export default function App() {
         </Overlay>}
       </Animated.View>}
     </View>
+    {fontsReady && settingsOpen && <Overlay compact close={() => setDialog(null)}>
+      <VolumeSliderStyles />
+      <Label color={C.sea} size={14}>DAVSU  ·  Game settings</Label>
+      <Label size={25} style={settingsStyles.heading}>Sounds &amp; comfort</Label>
+      {[['music', 'Background music'], ['effects', 'Sound effects']].map(([key, label]) =>
+        <View key={key}>
+          <Label size={13}>{label}  {Math.round(levels[key] * 100)}%</Label>
+          <VolumeSlider label={label} value={levels[key]}
+            onChange={value => setLevels(configureAudio({[key]: value}))} />
+        </View>)}
+      <Pressable style={settingsStyles.motion} accessibilityRole="switch"
+        accessibilityLabel="Reduce screen shake and motion"
+        accessibilityState={{checked: levels.reducedMotion}}
+        onPress={() => setLevels(configureAudio({reducedMotion: !levels.reducedMotion}))}>
+        <Label size={14} style={settingsStyles.motionLabel}>Reduce screen shake and motion</Label>
+        <View style={[settingsStyles.switchTrack, levels.reducedMotion && settingsStyles.switchOn]}>
+          <View style={[settingsStyles.switchThumb, levels.reducedMotion && settingsStyles.switchThumbOn]} />
+        </View>
+      </Pressable>
+      <View style={settingsStyles.actions}>
+        {stage !== 'home' && <Button onPress={() => setDialog('leave-title')}>Back to Title</Button>}
+        {Platform.OS === 'android' && <Button onPress={() => setDialog('quit')}>Quit Game</Button>}
+        <Button onPress={() => setDialog(null)}>Done</Button>
+      </View>
+    </Overlay>}
   </View>;
 }
+
+const settingsStyles = StyleSheet.create({
+  heading: {marginTop: 5, marginBottom: 16},
+  motion: {flexDirection: 'row', alignItems: 'center', minHeight: 50, gap: 10},
+  motionLabel: {flex: 1},
+  switchTrack: {width: 52, height: 32, borderRadius: 16, borderWidth: 2, borderColor: C.rule,
+    backgroundColor: '#36444b', justifyContent: 'center', paddingHorizontal: 6},
+  switchOn: {backgroundColor: C.sea, borderColor: C.sea, alignItems: 'flex-end', paddingHorizontal: 3},
+  switchThumb: {width: 16, height: 16, borderRadius: 8, backgroundColor: '#819398'},
+  switchThumbOn: {width: 22, height: 22, borderRadius: 11, backgroundColor: '#365e65'},
+  actions: {marginTop: 10, gap: 8},
+});
